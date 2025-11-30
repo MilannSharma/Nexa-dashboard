@@ -38,7 +38,7 @@ const ChatMessage = ({ message }: { message: Message }) => {
       </div>
       <div
         className={cn(
-          'max-w-[75%] rounded-2xl p-3.5',
+          'max-w-[75%] rounded-2xl p-3.5 text-left',
           isUser
             ? 'bg-primary text-primary-foreground rounded-br-none'
             : 'bg-card text-card-foreground rounded-bl-none'
@@ -48,12 +48,7 @@ const ChatMessage = ({ message }: { message: Message }) => {
           <p className="text-base">{message.text}</p>
         ) : (
           <ReactMarkdown
-            className="prose prose-sm prose-invert"
-            components={{
-              h1: ({node, ...props}) => <h1 className="text-xl font-bold" {...props} />,
-              h2: ({node, ...props}) => <h2 className="text-lg font-bold" {...props} />,
-              h3: ({node, ...props}) => <h3 className="text-base font-bold" {...props} />,
-            }}
+            className="prose prose-invert"
           >
             {message.text}
           </ReactMarkdown>
