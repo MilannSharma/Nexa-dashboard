@@ -6,7 +6,7 @@ export default function Home() {
   const bgImage = PlaceHolderImages.find((img) => img.id === 'nexa-background');
 
   return (
-    <div className="relative min-h-screen w-full">
+    <div className="relative min-h-screen w-full overflow-hidden">
       {bgImage && (
         <div className="fixed inset-0 -z-10">
           <Image
@@ -14,7 +14,7 @@ export default function Home() {
             alt={bgImage.description}
             fill
             priority
-            className="object-cover"
+            className="object-cover animate-[slow-spin_60s_linear_infinite]"
             data-ai-hint={bgImage.imageHint}
           />
         </div>
