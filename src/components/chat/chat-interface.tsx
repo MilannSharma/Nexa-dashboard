@@ -68,16 +68,12 @@ export default function ChatInterface() {
     return () => clearInterval(interval);
   }, []);
 
-  // Stable auto-resize logic for the textarea
-  useEffect(() => {
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = "auto";
-      const maxHeight = 200;
-      const newHeight = Math.min(textarea.scrollHeight, maxHeight);
-      textarea.style.height = `${newHeight}px`;
-    }
-  }, [message]);
+  const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setMessage(event.target.value);
+    const textarea = event.target;
+    textarea.style.height = 'auto'; // Reset height
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`; // Set new height
+  };
   
   const resetHeight = useCallback(() => {
     const textarea = textareaRef.current;
@@ -170,9 +166,7 @@ export default function ChatInterface() {
         <Textarea
           ref={textareaRef}
           value={message}
-          onChange={(e) => {
-            setMessage(e.target.value);
-          }}
+          onChange={handleInputChange}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
               e.preventDefault();
