@@ -129,11 +129,7 @@ export default function ChatInterface() {
     setMessage("");
 
     if (textareaRef.current) {
-      textareaRef.current.style.setProperty("height", "48px", "important");
       textareaRef.current.focus();
-      if (textareaRef.current.setSelectionRange) {
-        textareaRef.current.setSelectionRange(0, 0);
-      }
     }
 
     setIsLoading(true);
@@ -327,5 +323,3 @@ function QuickAction({ icon, label, onClick }: QuickActionProps) {
     </Button>
   );
 }
-
-    
