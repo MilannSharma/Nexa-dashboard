@@ -11,6 +11,30 @@
       "description": "Abstract 'N' logo for Nexa.",
       "imageUrl": "https://images.unsplash.com/photo-1643334991265-3017c0856f00?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxOJTIwbG9nb3xlbnwwfHx8fDE3NjQ1MjI3MTF8MA&ixlib=rb-4.1.0&q=80&w=1080",
       "imageHint": "N logo"
+    },
+    {
+      "id": "recent-app-1",
+      "description": "Placeholder for recent application 1",
+      "imageUrl": "https://images.unsplash.com/photo-1604076850742-4c7221f3101b?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxhYnN0cmFjdCUyMGdyYWRpZW50fGVufDB8fHx8MTc2NDQ5MDEyMnww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "abstract gradient"
+    },
+    {
+      "id": "recent-app-2",
+      "description": "Placeholder for recent application 2",
+      "imageUrl": "https://images.unsplash.com/photo-1597075095391-f15c2f9f359a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHx0ZWNoJTIwaW50ZXJmYWNlfGVufDB8fHx8MTc2NDUyMzg2NHww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "tech interface"
+    },
+    {
+      "id": "recent-app-3",
+      "description": "Placeholder for recent application 3",
+      "imageUrl": "https://images.unsplash.com/photo-1584291527935-456e8e2dd734?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxkYXRhJTIwdmlzdWFsaXphdGlvbnxlbnwwfHx8fDE3NjQ0MzEzOTh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "data visualization"
+    },
+    {
+      "id": "recent-app-4",
+      "description": "Placeholder for recent application 4",
+      "imageUrl": "https://images.unsplash.com/photo-1590130382404-36dcbb666a3d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw4fHxjb2RlJTIwZWRpdG9yfGVufDB8fHx8MTc2NDQxNjA0NXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "code editor"
     }
   ]
 }

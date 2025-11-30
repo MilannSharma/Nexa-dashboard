@@ -58,9 +58,9 @@ export default function Footer() {
   const copyright = `© ${new Date().getFullYear()} Nexa. All rights reserved.`;
 
   return (
-    <footer className="bg-transparent text-white py-8">
+    <footer className="bg-background text-foreground py-8">
       <div className="container mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 bg-black/30 backdrop-blur-sm p-8 rounded-lg border border-neutral-800">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 bg-card/30 backdrop-blur-sm p-8 rounded-lg border border-border">
           <div className="col-span-2 lg:col-span-1 mb-8 md:mb-0">
             <Link href="/" className="flex items-center gap-2">
               {logo && (
@@ -75,17 +75,17 @@ export default function Footer() {
               )}
               <p className="text-xl font-headline font-semibold">Nexa</p>
             </Link>
-            <p className="mt-4 text-sm text-neutral-400">Your AI desktop assistant.</p>
+            <p className="mt-4 text-sm text-muted-foreground">Your AI desktop assistant.</p>
           </div>
           {menuItems.map((section) => (
             <div key={section.title} className="col-span-1">
-              <h3 className="mb-4 font-semibold text-neutral-200">{section.title}</h3>
+              <h3 className="mb-4 font-semibold text-foreground">{section.title}</h3>
               <ul className="space-y-3">
                 {section.links.map((link) => (
                   <li key={link.text}>
                     <Link
                       href={link.url}
-                      className="text-sm font-medium text-neutral-400 hover:text-white transition-colors"
+                      className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
                     >
                       {link.text}
                     </Link>
@@ -95,14 +95,14 @@ export default function Footer() {
             </div>
           ))}
         </div>
-        <div className="mt-8 flex flex-col-reverse items-center justify-between gap-4 border-t border-neutral-800 pt-8 text-sm font-medium text-neutral-500 md:flex-row">
+        <div className="mt-8 flex flex-col-reverse items-center justify-between gap-4 border-t border-border pt-8 text-sm font-medium text-muted-foreground md:flex-row">
           <p className="text-center md:text-left">{copyright}</p>
           <ul className="flex flex-wrap justify-center items-center gap-4">
             {bottomLinks.map((link) => (
               <li key={link.text}>
                 <Link
                   href={link.url}
-                  className="underline-offset-4 hover:text-neutral-300 hover:underline"
+                  className="underline-offset-4 hover:text-foreground hover:underline"
                 >
                   {link.text}
                 </Link>
