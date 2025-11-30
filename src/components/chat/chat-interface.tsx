@@ -8,53 +8,21 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import {
   Bot,
-  Code,
-  Globe,
   Loader,
   Send,
   User,
-  Image as ImageIcon,
-  FileText,
   Paperclip,
   Mic,
   Square,
 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { generateChatResponse } from '@/ai/flows/generate-chat-response';
-import {
-  suggestQuickActions,
-  SuggestQuickActionsOutput,
-} from '@/ai/flows/suggest-quick-actions';
-import { useDebounce } from '@/hooks/use-debounce';
 
 interface Message {
   id: string;
   text: string;
   sender: 'user' | 'ai';
 }
-
-const quickActions = [
-  {
-    action: 'generate-code',
-    label: 'Generate Code',
-    icon: <Code />,
-  },
-  {
-    action: 'generate-image',
-    label: 'Generate Image',
-    icon: <ImageIcon />,
-  },
-  {
-    action: 'summarize-text',
-    label: 'Summarize',
-    icon: <FileText />,
-  },
-  {
-    action: 'launch-app',
-    label: 'Launch App',
-    icon: <Globe />,
-  },
-];
 
 const ChatMessage = ({ message }: { message: Message }) => {
   const isUser = message.sender === 'user';
@@ -116,9 +84,6 @@ export default function ChatInterface() {
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [typingMessage, setTypingMessage] = useState<Message | null>(null);
-  const [suggestedActions, setSuggestedActions] = useState<
-    SuggestQuickActionsOutput['suggestedActions']
-  >([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -126,24 +91,6 @@ export default function ChatInterface() {
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameIdRef = useRef<number | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-
-
-  const debouncedMessage = useDebounce(message, 500);
-
-  useEffect(() => {
-    async function getSuggestions() {
-      if (debouncedMessage.trim().length > 2) {
-        const { suggestedActions } = await suggestQuickActions({
-          userInput: debouncedMessage,
-          availableActions: quickActions.map((qa) => qa.action),
-        });
-        setSuggestedActions(suggestedActions);
-      } else {
-        setSuggestedActions([]);
-      }
-    }
-    getSuggestions();
-  }, [debouncedMessage]);
 
   useEffect(() => {
     if (typingMessage) {
@@ -331,23 +278,6 @@ export default function ChatInterface() {
         </ScrollArea>
 
         <div className="relative p-2 border-t border-border/20">
-          {suggestedActions.length > 0 && (
-            <div className="flex items-center gap-2 mb-2 px-2">
-              {quickActions
-                .filter((qa) => suggestedActions.includes(qa.action))
-                .map((qa) => (
-                  <Button
-                    key={qa.action}
-                    variant="outline"
-                    size="sm"
-                    className="bg-card/50 border-border/50 hover:bg-card/80"
-                  >
-                    {qa.icon}
-                    <span>{qa.label}</span>
-                  </Button>
-                ))}
-            </div>
-          )}
            {isRecording && (
             <div className="relative w-full h-14 mb-2">
               <canvas
@@ -409,3 +339,5 @@ export default function ChatInterface() {
     </div>
   );
 }
+
+    
