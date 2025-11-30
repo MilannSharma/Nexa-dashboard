@@ -18,7 +18,12 @@ export default function Home() {
         }}
       >
         <div className="container relative z-10 flex-grow flex flex-col items-center justify-center">
-          <ChatInterface />
+          <div className="flex flex-col items-center justify-center w-full">
+            <ChatInterface />
+            <div className="pt-8">
+              <QuickActions />
+            </div>
+          </div>
         </div>
       </div>
       <div
@@ -30,7 +35,6 @@ export default function Home() {
         }}
       >
         <div className="bg-transparent text-foreground pt-12">
-          <QuickActions />
           <RecentApps />
           <ToolsSection />
           <Footer />
