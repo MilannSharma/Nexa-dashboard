@@ -70,9 +70,6 @@ export default function ChatInterface() {
 
   const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     setMessage(event.target.value);
-    const textarea = event.target;
-    textarea.style.height = 'auto'; // Reset height
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`; // Set new height
   };
   
   const resetHeight = useCallback(() => {
@@ -175,12 +172,15 @@ export default function ChatInterface() {
           }}
           placeholder="Type your request to Nexa..."
           className={cn(
-            "w-full px-4 py-3.5 pr-12 resize-none border-none",
-            "bg-transparent text-white text-base",
-            "focus-visible:ring-0 focus-visible:ring-offset-0",
-            "placeholder:text-neutral-400 min-h-[48px]"
+            "w-full px-4 py-3.5 pr-12 resize-none border-none bg-transparent",
+            "text-white text-base placeholder:text-neutral-400 min-h-[48px]",
+            "focus-visible:ring-0 focus-visible:ring-offset-0"
           )}
-          style={{ overflowY: "auto" }}
+          style={{
+            height: "48px",
+            maxHeight: "200px",
+            overflowY: "auto",
+          }}
           rows={1}
         />
         <div className="absolute bottom-3 right-3 flex items-center gap-2">
