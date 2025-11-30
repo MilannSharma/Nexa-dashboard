@@ -24,13 +24,15 @@ export default function RecentApps() {
               <div key={app.id} className="flex flex-col items-center gap-2 w-20">
                 <div className="relative h-16 w-16 rounded-2xl overflow-hidden border-2 border-neutral-700/50 hover:border-primary/50 transition-all duration-300 transform hover:scale-110 cursor-pointer">
                   {imageData && (
-                    <Image
-                      src={imageData.imageUrl}
-                      alt={app.name}
-                      fill
-                      className="object-cover p-1"
-                      data-ai-hint={imageData.imageHint}
-                    />
+                    <div className="relative w-full h-full p-1">
+                      <Image
+                        src={imageData.imageUrl}
+                        alt={app.name}
+                        fill
+                        className="object-contain"
+                        data-ai-hint={imageData.imageHint}
+                      />
+                    </div>
                   )}
                 </div>
                 <p className="text-xs font-medium text-neutral-300 truncate w-full">{app.name}</p>
