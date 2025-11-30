@@ -214,7 +214,7 @@ export default function ChatInterface() {
              <Button
               size="icon"
               variant="ghost"
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full w-9 h-9 text-neutral-400 hover:text-white"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full w-9 h-9 text-neutral-400 hover:bg-transparent hover:text-white"
             >
               <Paperclip className="w-5 h-5" />
             </Button>
