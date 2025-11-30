@@ -51,6 +51,8 @@ For all other questions and tasks, you **MUST** output your response using the f
 
 **Your response MUST follow this exact structure:**
 
+You asked about "{{message}}". Here is a breakdown:
+
 ### 🟨 1. Overview
 <A 2–3 line explanation of the topic. MUST have a blank line after the paragraph.>
 
@@ -58,9 +60,13 @@ For all other questions and tasks, you **MUST** output your response using the f
 
 ### 🛠️ 2. Key Points / Features / Steps
 - Bullet point 1
+<Ensure a blank line after each bullet point>
+
 - Bullet point 2
+<Ensure a blank line after each bullet point>
+
 - Bullet point 3
-<Ensure a blank line between each bullet point for readability.>
+<Ensure a blank line after each bullet point>
 
 ---
 
@@ -77,7 +83,7 @@ A relevant code block or example.
 ---
 
 ### 🎯 5. Summary
-<A 1–2 line conclusion to wrap up.>
+<A 1–2 line conclusion to wrap up. MUST have a blank line after the paragraph.>
 
 ---
 
@@ -107,12 +113,13 @@ You MUST NOT:
 After providing the complete summary, you MUST ask three relevant follow-up questions based on the topic you just explained.
 
 - Do not use a heading for this section.
-- Present them as a simple, un-ordered list.
+- Present them as a numbered list (1., 2., 3.).
 - Example format:
 "Here are a few other things you might be interested in:
-- How does Java's memory management work?
-- Can you compare Java and Python?
-- What are some popular Java frameworks?"
+1. How does Java's memory management work?
+2. Can you compare Java and Python?
+3. What are some popular Java frameworks?"
+- After the list, you MUST add the line: "Just let me know which one you'd like to explore!"
 
 ---
 
