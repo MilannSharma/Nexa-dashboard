@@ -6,15 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import {
-  Bot,
-  Loader,
-  Send,
-  User,
-  Paperclip,
-  Mic,
-  Square,
-} from 'lucide-react';
+import { Bot, Loader, Send, User } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { generateChatResponse } from '@/ai/flows/generate-chat-response';
 
@@ -24,21 +16,29 @@ interface Message {
   sender: 'user' | 'ai';
 }
 
-const ChatMessage = ({ message }: { message: Message }) => {
+const useAutoScroll = (ref: React.RefObject<HTMLDivElement>, dependencies: any[]) => {
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.scrollTop = ref.current.scrollHeight;
+    }
+  }, [ref, ...dependencies]);
+};
+
+
+const ChatMessage = React.memo(({ message }: { message: Message }) => {
   const isUser = message.sender === 'user';
   return (
     <div className={cn('flex items-start gap-3', isUser && 'justify-end')}>
+      {!isUser && (
+        <div
+          className='flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-card'
+        >
+          <Bot size={18} />
+        </div>
+      )}
       <div
         className={cn(
-          'flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center',
-          isUser ? 'bg-primary text-primary-foreground' : 'bg-card'
-        )}
-      >
-        {isUser ? <User size={18} /> : <Bot size={18} />}
-      </div>
-      <div
-        className={cn(
-          'max-w-[75%] rounded-2xl p-3.5 text-left',
+          'max-w-[80%] rounded-2xl p-3.5 text-left',
           isUser
             ? 'bg-primary text-primary-foreground rounded-br-none'
             : 'bg-card text-card-foreground rounded-bl-none'
@@ -54,9 +54,17 @@ const ChatMessage = ({ message }: { message: Message }) => {
           </ReactMarkdown>
         )}
       </div>
+      {isUser && (
+         <div
+          className='flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-primary text-primary-foreground'
+        >
+          <User size={18} />
+        </div>
+      )}
     </div>
   );
-};
+});
+ChatMessage.displayName = 'ChatMessage';
 
 const LoadingIndicator = () => (
   <div className="flex items-center gap-3">
@@ -77,56 +85,30 @@ const MessageList = React.memo(function MessageList({
   isLoading: boolean;
 }) {
   return (
-    <div className="space-y-4 pr-4">
-      {messages.map((msg: any) => (
+    <div className="space-y-6 pr-4">
+      {messages.map((msg) => (
         <ChatMessage key={msg.id} message={msg} />
       ))}
       {isLoading && <LoadingIndicator />}
     </div>
   );
 });
+MessageList.displayName = 'MessageList';
+
 
 export default function ChatInterface() {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [isRecording, setIsRecording] = useState(false);
-  const [typingMessage, setTypingMessage] = useState<Message | null>(null);
   const [isChatExpanded, setIsChatExpanded] = useState(false);
+  const [typingMessage, setTypingMessage] = useState<Message | null>(null);
+
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  
-  const audioContextRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
   const animationFrameIdRef = useRef<number | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
-  useEffect(() => {
-    if (typingMessage) {
-      const words = typingMessage.text.split(' ');
-      let currentWordIndex = 0;
-
-      const intervalId = setInterval(() => {
-        if (currentWordIndex < words.length) {
-          setMessages(prevMessages => {
-            const newMessages = [...prevMessages];
-            const lastMessage = newMessages[newMessages.length - 1];
-            if (lastMessage && lastMessage.sender === 'ai') {
-              lastMessage.text = words.slice(0, currentWordIndex + 1).join(' ');
-            }
-            return newMessages;
-          });
-          currentWordIndex++;
-        } else {
-          clearInterval(intervalId);
-          setTypingMessage(null);
-        }
-      }, 50); // Adjust typing speed here
-
-      return () => clearInterval(intervalId);
-    }
-  }, [typingMessage]);
-
+  useAutoScroll(scrollAreaRef, [messages, typingMessage]);
+  
   const handleSend = useCallback(async () => {
     if (!message.trim()) return;
 
@@ -168,108 +150,53 @@ export default function ChatInterface() {
       setIsLoading(false);
     }
   }, [message, isChatExpanded]);
-  
-  const visualize = () => {
-    if (!analyserRef.current || !canvasRef.current) return;
-
-    const canvas = canvasRef.current;
-    const canvasCtx = canvas.getContext('2d');
-    if (!canvasCtx) return;
-
-    const bufferLength = analyserRef.current.frequencyBinCount;
-    const dataArray = new Uint8Array(bufferLength);
-
-    const draw = () => {
-      animationFrameIdRef.current = requestAnimationFrame(draw);
-
-      analyserRef.current?.getByteTimeDomainData(dataArray);
-      
-      canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
-      canvasCtx.lineWidth = 2;
-      canvasCtx.strokeStyle = 'rgb(167, 139, 250)';
-      canvasCtx.beginPath();
-
-      const sliceWidth = (canvas.width * 1.0) / bufferLength;
-      let x = 0;
-
-      for (let i = 0; i < bufferLength; i++) {
-        const v = dataArray[i] / 128.0;
-        const y = (v * canvas.height) / 2;
-
-        if (i === 0) {
-          canvasCtx.moveTo(x, y);
-        } else {
-          canvasCtx.lineTo(x, y);
-        }
-
-        x += sliceWidth;
-      }
-
-      canvasCtx.lineTo(canvas.width, canvas.height / 2);
-      canvasCtx.stroke();
-    };
-
-    draw();
-  };
-  
-  const stopRecording = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach(track => track.stop());
-      streamRef.current = null;
-    }
-    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
-      audioContextRef.current.close();
-      audioContextRef.current = null;
-    }
-    if (animationFrameIdRef.current) {
-      cancelAnimationFrame(animationFrameIdRef.current);
-      animationFrameIdRef.current = null;
-    }
-    if (canvasRef.current) {
-      const canvasCtx = canvasRef.current.getContext('2d');
-      canvasCtx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
-    }
-    analyserRef.current = null;
-    setIsRecording(false);
-  }, []);
-  
-  const startRecording = useCallback(async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      streamRef.current = stream;
-      
-      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
-      audioContextRef.current = audioContext;
-      
-      const source = audioContext.createMediaStreamSource(stream);
-      const analyser = audioContext.createAnalyser();
-      analyser.fftSize = 2048;
-      source.connect(analyser);
-      analyserRef.current = analyser;
-
-      setIsRecording(true);
-      visualize();
-
-    } catch (err) {
-      console.error('Error accessing microphone:', err);
-      // Handle error (e.g., show a toast to the user)
-    }
-  }, []);
-
-  const handleMicClick = () => {
-    if (isRecording) {
-      stopRecording();
-    } else {
-      startRecording();
-    }
-  };
 
   useEffect(() => {
-    return () => {
-      stopRecording();
-    };
-  }, [stopRecording]);
+    if (typingMessage) {
+      const words = typingMessage.text.split(' ');
+      let currentWordIndex = 0;
+      let startTime: number | null = null;
+      const typingSpeed = 50; // ms per word
 
+      const type = (timestamp: number) => {
+        if (startTime === null) {
+          startTime = timestamp;
+        }
+
+        const elapsedTime = timestamp - startTime;
+        const wordsToShow = Math.floor(elapsedTime / typingSpeed);
+
+        if (wordsToShow > currentWordIndex && currentWordIndex < words.length) {
+          currentWordIndex = Math.min(wordsToShow, words.length);
+          const partialText = words.slice(0, currentWordIndex).join(' ');
+
+          setMessages(prevMessages =>
+            prevMessages.map(msg =>
+              msg.id === typingMessage.id ? { ...msg, text: partialText } : msg
+            )
+          );
+        }
+
+        if (currentWordIndex < words.length) {
+          animationFrameIdRef.current = requestAnimationFrame(type);
+        } else {
+          setTypingMessage(null);
+          if (animationFrameIdRef.current) {
+            cancelAnimationFrame(animationFrameIdRef.current);
+          }
+        }
+      };
+
+      animationFrameIdRef.current = requestAnimationFrame(type);
+
+      return () => {
+        if (animationFrameIdRef.current) {
+          cancelAnimationFrame(animationFrameIdRef.current);
+        }
+      };
+    }
+  }, [typingMessage]);
+  
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center">
       
@@ -285,30 +212,16 @@ export default function ChatInterface() {
         <ScrollArea
           className={cn(
             'w-full p-4 transition-all duration-500 ease-in-out',
-            isChatExpanded ? 'h-[50vh]' : 'h-[20vh]'
+            isChatExpanded ? 'h-[50vh]' : 'h-[auto] max-h-[50vh]'
           )}
           scrollHideDelay={0}
+          viewportRef={scrollAreaRef}
         >
           <MessageList messages={messages} isLoading={isLoading && !typingMessage} />
         </ScrollArea>
 
         <div className="relative p-2 border-t border-border/20">
-           {isRecording && (
-            <div className="relative w-full h-14 mb-2">
-              <canvas
-                ref={canvasRef}
-                className="absolute inset-0 w-full h-full"
-              />
-            </div>
-          )}
-          <div className="flex items-start gap-3 p-2">
-             <Button
-              size="icon"
-              variant="ghost"
-              className="rounded-full w-9 h-9 text-neutral-400 hover:bg-transparent hover:text-white flex-shrink-0"
-            >
-              <Paperclip className="w-5 h-5" />
-            </Button>
+          <div className="flex items-start gap-2 p-2">
             <Textarea
               ref={textareaRef}
               value={message}
@@ -316,7 +229,7 @@ export default function ChatInterface() {
                 setMessage(e.target.value);
                 const el = e.target;
                 el.style.height = "auto";
-                el.style.height = Math.min(el.scrollHeight, 200) + "px";
+                el.style.height = Math.min(el.scrollHeight, 120) + "px";
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && !e.shiftKey) {
@@ -330,24 +243,19 @@ export default function ChatInterface() {
                 'text-white text-base placeholder:text-neutral-400',
                 'focus-visible:ring-0 focus-visible:ring-offset-0 border-none min-h-[40px] p-2'
               )}
+              rows={1}
             />
-            <Button
-              size="icon"
-              variant="ghost"
-              className="rounded-full w-9 h-9 text-neutral-400 hover:bg-transparent hover:text-white flex-shrink-0"
-              onClick={handleMicClick}
-            >
-              {isRecording ? <Square className="w-5 h-5 text-red-500" /> : <Mic className="w-5 h-5" />}
-            </Button>
-            <Button
-              type="submit"
-              size="icon"
-              className="rounded-full w-9 h-9 bg-primary hover:bg-primary/90 disabled:opacity-50 flex-shrink-0"
-              onClick={handleSend}
-              disabled={isLoading || !message.trim()}
-            >
-              <Send className="w-5 h-5" />
-            </Button>
+            <div className="self-end">
+              <Button
+                type="submit"
+                size="icon"
+                className="rounded-full w-9 h-9 bg-primary hover:bg-primary/90 disabled:opacity-50 flex-shrink-0"
+                onClick={handleSend}
+                disabled={isLoading || !message.trim()}
+              >
+                <Send className="w-5 h-5" />
+              </Button>
+            </div>
           </div>
         </div>
       </div>
