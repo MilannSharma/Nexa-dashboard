@@ -21,7 +21,7 @@ export default function Header() {
   const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-20 bg-transparent text-white">
+    <header className="fixed top-0 left-0 right-0 z-20 bg-black/50 backdrop-blur-md text-white">
       <div className="container mx-auto flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           {logo && (
