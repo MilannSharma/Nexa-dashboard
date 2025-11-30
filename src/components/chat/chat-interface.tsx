@@ -44,9 +44,9 @@ const ALL_QUICK_ACTIONS: { [key: string]: { icon: React.ReactNode } } = {
 
 const DEFAULT_QUICK_ACTIONS = [
   "Generate Code",
-  "Theme Ideas",
-  "UI Components",
-  "Landing Page",
+  "Generate Images",
+  "Design UI Components",
+  "Create Landing Page",
 ];
 
 const SUBTITLES = ["Desktop Assistant", "Personal Assistant"];
@@ -78,13 +78,6 @@ export default function ChatInterface() {
     }, 4000);
     return () => clearInterval(interval);
   }, []);
-
-  const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setMessage(event.target.value);
-    const textarea = event.target;
-    textarea.style.height = 'auto'; 
-    textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`;
-  };
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -135,6 +128,11 @@ export default function ChatInterface() {
     setMessages((prev) => [...prev, newUserMessage]);
     setMessage("");
     setIsLoading(true);
+    
+    // Reset textarea height after sending
+    if (textareaRef.current) {
+        textareaRef.current.style.height = "auto";
+    }
 
     try {
       const result = await generateChatResponse({ message: newUserMessage.text });
@@ -157,13 +155,6 @@ export default function ChatInterface() {
     }
   };
 
-  useEffect(() => {
-    if (textareaRef.current) {
-        textareaRef.current.style.height = '48px';
-    }
-  }, [message]);
-
-
   const handleQuickActionClick = (action: string) => {
     setMessage(action);
     textareaRef.current?.focus();
@@ -173,23 +164,28 @@ export default function ChatInterface() {
     <div className="w-full">
       <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700">
         <Textarea
-            ref={textareaRef}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            onKeyDown={(e) => {
-                if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                handleSend();
-                }
-            }}
-            onBlur={() => {
-                setTimeout(() => textareaRef.current?.focus(), 0);
-            }}
-            placeholder="Type your request to Nexa..."
-            className="w-full px-4 py-3.5 pr-12 resize-none bg-transparent
-                        text-white text-base placeholder:text-neutral-400
-                        focus-visible:ring-0 min-h-[48px] max-h-[200px] overflow-y-auto"
-            rows={1}
+          ref={textareaRef}
+          value={message}
+          onChange={(e) => {
+            setMessage(e.target.value);
+            const el = e.target;
+            el.style.height = "auto";
+            el.style.height = Math.min(el.scrollHeight, 200) + "px";
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              handleSend();
+            }
+          }}
+          onBlur={() => {
+            // prevent ScrollArea re-render from stealing focus
+            setTimeout(() => textareaRef.current?.focus(), 0);
+          }}
+          placeholder="Type your request to Nexa..."
+          className="w-full px-4 py-3.5 pr-12 resize-none bg-transparent
+             text-white text-base placeholder:text-neutral-400
+             focus-visible:ring-0 min-h-[48px] max-h-[200px] overflow-y-auto"
         />
         <div className="absolute bottom-3 right-3 flex items-center gap-2">
           <Button
