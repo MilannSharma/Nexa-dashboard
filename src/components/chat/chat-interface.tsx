@@ -115,6 +115,7 @@ export default function ChatInterface() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [typingMessage, setTypingMessage] = useState<Message | null>(null);
   const [suggestedActions, setSuggestedActions] = useState<
     SuggestQuickActionsOutput['suggestedActions']
   >([]);
@@ -144,6 +145,32 @@ export default function ChatInterface() {
     getSuggestions();
   }, [debouncedMessage]);
 
+  useEffect(() => {
+    if (typingMessage) {
+      const words = typingMessage.text.split(' ');
+      let currentWordIndex = 0;
+
+      const intervalId = setInterval(() => {
+        if (currentWordIndex < words.length) {
+          setMessages(prevMessages => {
+            const newMessages = [...prevMessages];
+            const lastMessage = newMessages[newMessages.length - 1];
+            if (lastMessage && lastMessage.sender === 'ai') {
+              lastMessage.text = words.slice(0, currentWordIndex + 1).join(' ');
+            }
+            return newMessages;
+          });
+          currentWordIndex++;
+        } else {
+          clearInterval(intervalId);
+          setTypingMessage(null);
+        }
+      }, 50); // Adjust typing speed here
+
+      return () => clearInterval(intervalId);
+    }
+  }, [typingMessage]);
+
   const handleSend = useCallback(async () => {
     if (!message.trim()) return;
 
@@ -164,10 +191,11 @@ export default function ChatInterface() {
       const { response } = await generateChatResponse({ message });
       const aiMessage: Message = {
         id: Date.now().toString() + '-ai',
-        text: response,
+        text: '',
         sender: 'ai',
       };
       setMessages((prev) => [...prev, aiMessage]);
+      setTypingMessage({ ...aiMessage, text: response });
     } catch (error) {
       console.error('Error generating chat response:', error);
       const errorMessage: Message = {
@@ -195,7 +223,7 @@ export default function ChatInterface() {
       animationFrameIdRef.current = requestAnimationFrame(draw);
 
       analyserRef.current?.getByteTimeDomainData(dataArray);
-
+      
       canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
       canvasCtx.lineWidth = 2;
       canvasCtx.strokeStyle = 'rgb(167, 139, 250)';
@@ -299,7 +327,7 @@ export default function ChatInterface() {
           className="w-full h-[50vh] p-4"
           scrollHideDelay={0}
         >
-          <MessageList messages={messages} isLoading={isLoading} />
+          <MessageList messages={messages} isLoading={isLoading && !typingMessage} />
         </ScrollArea>
 
         <div className="relative p-2 border-t border-border/20">
