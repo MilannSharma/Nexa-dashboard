@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -78,6 +79,17 @@ A relevant code block or example.
 <A 1–2 line conclusion to wrap up.>
 
 ---
+
+After your summary, you MUST ask the user if they want a different version of the answer. Use this exact format:
+
+If you want, I can also give you:
+
+🔥 A **mini version**
+🔥 A **JSON system-prompt version**
+🔥 A **version optimized for coding answers**
+🔥 A **version optimized for Nexa Editor UI**
+
+Just tell me!
 
 ### **Strict Formatting Rules (Non-Negotiable)**
 
