@@ -2,7 +2,7 @@
 'use client';
 
 import React, { useState, useRef, useCallback, useEffect } from 'react';
-import Image from 'next/image';
+import ReactMarkdown from 'react-markdown';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -44,7 +44,20 @@ const ChatMessage = ({ message }: { message: Message }) => {
             : 'bg-card text-card-foreground rounded-bl-none'
         )}
       >
-        <p className="text-base">{message.text}</p>
+        {isUser ? (
+          <p className="text-base">{message.text}</p>
+        ) : (
+          <ReactMarkdown
+            className="prose prose-sm prose-invert"
+            components={{
+              h1: ({node, ...props}) => <h1 className="text-xl font-bold" {...props} />,
+              h2: ({node, ...props}) => <h2 className="text-lg font-bold" {...props} />,
+              h3: ({node, ...props}) => <h3 className="text-base font-bold" {...props} />,
+            }}
+          >
+            {message.text}
+          </ReactMarkdown>
+        )}
       </div>
     </div>
   );
