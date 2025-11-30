@@ -187,6 +187,69 @@ export default function ChatInterface() {
     textareaRef.current?.focus();
   };
 
+  const ChatInput = () => (
+    <div className="w-full">
+      <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700">
+        <Textarea
+          ref={textareaRef}
+          value={message}
+          onChange={(e) => {
+            setMessage(e.target.value);
+            adjustHeight();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+              e.preventDefault();
+              if (message.trim()) handleSend();
+            }
+          }}
+          placeholder="Type your request to Nexa..."
+          className={cn(
+            "w-full px-4 py-3.5 pr-12 resize-none border-none",
+            "bg-transparent text-white text-base",
+            "focus-visible:ring-0 focus-visible:ring-offset-0",
+            "placeholder:text-neutral-400 min-h-[48px]"
+          )}
+          style={{ overflow: "hidden" }}
+        />
+        <div className="absolute bottom-3 right-3 flex items-center gap-2">
+          <Button
+            variant="ghost"
+            size="icon"
+            className="text-white hover:text-white hover:bg-neutral-700 h-8 w-8"
+          >
+            <Paperclip className="w-4 h-4" />
+            <span className="sr-only">Attach file</span>
+          </Button>
+          <Button
+            onClick={handleSend}
+            disabled={!message.trim() || isLoading}
+            size="icon"
+            className="h-8 w-8 bg-neutral-700 text-neutral-400 hover:bg-neutral-600 disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed"
+          >
+            <ArrowUpIcon className="w-4 h-4" />
+            <span className="sr-only">Send</span>
+          </Button>
+        </div>
+      </div>
+
+      <div className="flex items-center justify-center flex-wrap gap-2 sm:gap-3 mt-6">
+        {suggestedActions.map((label) => {
+          const action = ALL_QUICK_ACTIONS[label];
+          if (!action) return null;
+          return (
+            <QuickAction
+              key={label}
+              icon={action.icon}
+              label={label}
+              onClick={() => handleQuickActionClick(label)}
+            />
+          );
+        })}
+      </div>
+    </div>
+  );
+
   return (
     <div className="w-full max-w-3xl flex flex-col h-full pt-4 pb-4">
         {messages.length === 0 ? (
@@ -199,6 +262,7 @@ export default function ChatInterface() {
                 Build something amazing — just start typing below.
                 </p>
             </div>
+            <ChatInput />
           </div>
         ) : (
            <div className="flex-grow flex flex-col justify-end">
@@ -210,69 +274,11 @@ export default function ChatInterface() {
                 {isLoading && <LoadingIndicator />}
                 </div>
             </ScrollArea>
+            <div className="mt-auto">
+              <ChatInput />
+            </div>
            </div>
         )}
-
-      <div className="w-full mt-auto">
-        <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700">
-          <Textarea
-            ref={textareaRef}
-            value={message}
-            onChange={(e) => {
-              setMessage(e.target.value);
-              adjustHeight();
-            }}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey) {
-                e.preventDefault();
-                if (message.trim()) handleSend();
-              }
-            }}
-            placeholder="Type your request to Nexa..."
-            className={cn(
-              "w-full px-4 py-3.5 pr-12 resize-none border-none",
-              "bg-transparent text-white text-base",
-              "focus-visible:ring-0 focus-visible:ring-offset-0",
-              "placeholder:text-neutral-400 min-h-[48px]"
-            )}
-            style={{ overflow: "hidden" }}
-          />
-          <div className="absolute bottom-3 right-3 flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="text-white hover:text-white hover:bg-neutral-700 h-8 w-8"
-            >
-              <Paperclip className="w-4 h-4" />
-              <span className="sr-only">Attach file</span>
-            </Button>
-            <Button
-              onClick={handleSend}
-              disabled={!message.trim() || isLoading}
-              size="icon"
-              className="h-8 w-8 bg-neutral-700 text-neutral-400 hover:bg-neutral-600 disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed"
-            >
-              <ArrowUpIcon className="w-4 h-4" />
-              <span className="sr-only">Send</span>
-            </Button>
-          </div>
-        </div>
-
-        <div className="flex items-center justify-center flex-wrap gap-2 sm:gap-3 mt-6">
-          {suggestedActions.map((label) => {
-            const action = ALL_QUICK_ACTIONS[label];
-            if (!action) return null;
-            return (
-              <QuickAction
-                key={label}
-                icon={action.icon}
-                label={label}
-                onClick={() => handleQuickActionClick(label)}
-              />
-            );
-          })}
-        </div>
-      </div>
     </div>
   );
 }
@@ -349,6 +355,3 @@ function QuickAction({ icon, label, onClick }: QuickActionProps) {
     </Button>
   );
 }
-
-    
-    
