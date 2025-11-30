@@ -15,6 +15,7 @@ import {
   User,
   Image as ImageIcon,
   FileText,
+  Paperclip,
 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { generateChatResponse } from '@/ai/flows/generate-chat-response';
@@ -210,6 +211,13 @@ export default function ChatInterface() {
             </div>
           )}
           <div className="relative flex items-center">
+             <Button
+              size="icon"
+              variant="ghost"
+              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full w-9 h-9 text-neutral-400 hover:text-white"
+            >
+              <Paperclip className="w-5 h-5" />
+            </Button>
             <Textarea
               ref={textareaRef}
               value={message}
@@ -227,7 +235,7 @@ export default function ChatInterface() {
               }}
               placeholder="Type your request to Nexa..."
               className={cn(
-                'w-full pl-4 pr-12 py-3.5 resize-none bg-transparent',
+                'w-full pl-14 pr-12 py-3.5 resize-none bg-transparent',
                 'text-white text-base placeholder:text-neutral-400',
                 'focus-visible:ring-0 focus-visible:ring-offset-0 border-none min-h-[48px] overflow-y-auto'
               )}
