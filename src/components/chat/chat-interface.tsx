@@ -84,6 +84,7 @@ export default function ChatInterface() {
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [typingMessage, setTypingMessage] = useState<Message | null>(null);
+  const [isChatExpanded, setIsChatExpanded] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -121,6 +122,10 @@ export default function ChatInterface() {
   const handleSend = useCallback(async () => {
     if (!message.trim()) return;
 
+    if (!isChatExpanded) {
+      setIsChatExpanded(true);
+    }
+
     const userMessage: Message = {
       id: Date.now().toString(),
       text: message,
@@ -154,7 +159,7 @@ export default function ChatInterface() {
     } finally {
       setIsLoading(false);
     }
-  }, [message]);
+  }, [message, isChatExpanded]);
   
   const visualize = () => {
     if (!analyserRef.current || !canvasRef.current) return;
@@ -260,7 +265,6 @@ export default function ChatInterface() {
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center">
       
-
       <h1 className="text-5xl font-bold font-headline text-white mb-2 pt-12">
         Nexa AI
       </h1>
@@ -271,7 +275,10 @@ export default function ChatInterface() {
 
       <div className="mt-8 w-full p-2 rounded-2xl bg-card/20 backdrop-blur-sm border border-border/20 shadow-2xl">
         <ScrollArea
-          className="w-full h-[50vh] p-4"
+          className={cn(
+            'w-full p-4 transition-all duration-500 ease-in-out',
+            isChatExpanded ? 'h-[50vh]' : 'h-[20vh]'
+          )}
           scrollHideDelay={0}
         >
           <MessageList messages={messages} isLoading={isLoading && !typingMessage} />
@@ -339,5 +346,3 @@ export default function ChatInterface() {
     </div>
   );
 }
-
-    
