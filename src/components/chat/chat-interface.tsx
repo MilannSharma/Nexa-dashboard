@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useRef, useEffect, useCallback } from "react";
+import React, { useState, useRef, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
@@ -51,6 +51,17 @@ const DEFAULT_QUICK_ACTIONS = [
 
 const SUBTITLES = ["Desktop Assistant", "Personal Assistant"];
 
+const MessageList = React.memo(function MessageList({ messages, isLoading }: any) {
+  return (
+    <div className="space-y-4 pr-4">
+      {messages.map((msg: any) => (
+        <ChatMessage key={msg.id} message={msg} />
+      ))}
+      {isLoading && <LoadingIndicator />}
+    </div>
+  );
+});
+
 export default function ChatInterface() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -70,15 +81,10 @@ export default function ChatInterface() {
 
   const handleInputChange = (event: React.ChangeEvent<HTMLTextAreaElement>) => {
     setMessage(event.target.value);
+    const textarea = event.target;
+    textarea.style.height = 'auto'; 
+    textarea.style.height = `${Math.min(textarea.scrollHeight, 200)}px`;
   };
-  
-  const resetHeight = useCallback(() => {
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = '48px';
-    }
-  }, []);
-
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -128,7 +134,6 @@ export default function ChatInterface() {
 
     setMessages((prev) => [...prev, newUserMessage]);
     setMessage("");
-    resetHeight();
     setIsLoading(true);
 
     try {
@@ -152,6 +157,13 @@ export default function ChatInterface() {
     }
   };
 
+  useEffect(() => {
+    if (textareaRef.current) {
+        textareaRef.current.style.height = '48px';
+    }
+  }, [message]);
+
+
   const handleQuickActionClick = (action: string) => {
     setMessage(action);
     textareaRef.current?.focus();
@@ -161,27 +173,23 @@ export default function ChatInterface() {
     <div className="w-full">
       <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700">
         <Textarea
-          ref={textareaRef}
-          value={message}
-          onChange={handleInputChange}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              if (message.trim()) handleSend();
-            }
-          }}
-          placeholder="Type your request to Nexa..."
-          className={cn(
-            "w-full px-4 py-3.5 pr-12 resize-none border-none bg-transparent",
-            "text-white text-base placeholder:text-neutral-400 min-h-[48px]",
-            "focus-visible:ring-0 focus-visible:ring-offset-0"
-          )}
-          style={{
-            height: "48px",
-            maxHeight: "200px",
-            overflowY: "auto",
-          }}
-          rows={1}
+            ref={textareaRef}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                handleSend();
+                }
+            }}
+            onBlur={() => {
+                setTimeout(() => textareaRef.current?.focus(), 0);
+            }}
+            placeholder="Type your request to Nexa..."
+            className="w-full px-4 py-3.5 pr-12 resize-none bg-transparent
+                        text-white text-base placeholder:text-neutral-400
+                        focus-visible:ring-0 min-h-[48px] max-h-[200px] overflow-y-auto"
+            rows={1}
         />
         <div className="absolute bottom-3 right-3 flex items-center gap-2">
           <Button
@@ -239,13 +247,8 @@ export default function ChatInterface() {
           </div>
         ) : (
            <div className="flex-grow flex flex-col justify-end">
-            <ScrollArea className="w-full h-[50vh]" ref={scrollAreaRef}>
-                <div className="space-y-4 pr-4">
-                {messages.map((msg) => (
-                    <ChatMessage key={msg.id} message={msg} />
-                ))}
-                {isLoading && <LoadingIndicator />}
-                </div>
+            <ScrollArea className="w-full h-[50vh]" scrollHideDelay={0}>
+              <MessageList messages={messages} isLoading={isLoading} />
             </ScrollArea>
             <div className="mt-auto pt-4">
               <ChatInput />
