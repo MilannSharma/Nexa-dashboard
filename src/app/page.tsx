@@ -19,7 +19,7 @@ export default function Home() {
           />
         </div>
       )}
-      <div className="container relative z-10 flex h-full flex-col items-center justify-end">
+      <div className="container relative z-10 flex h-full flex-col items-center justify-center">
         <ChatInterface />
       </div>
     </div>

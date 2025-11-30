@@ -2,8 +2,6 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { cn } from '@/lib/utils';
 import { Toaster } from '@/components/ui/toaster';
-import Header from '@/components/layout/header';
-import Footer from '@/components/layout/footer';
 
 export const metadata: Metadata = {
   title: 'Nexa Desktop',
@@ -23,9 +21,7 @@ export default function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </head>
       <body className={cn("font-body antialiased flex flex-col h-full")}>
-        <Header />
-        <main className="flex-grow pt-20 flex flex-col">{children}</main>
-        <Footer />
+        <main className="flex-grow flex flex-col">{children}</main>
         <Toaster />
       </body>
     </html>
