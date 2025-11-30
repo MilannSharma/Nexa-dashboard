@@ -124,7 +124,7 @@ export default function ChatInterface() {
   const analyserRef = useRef<AnalyserNode | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const animationFrameIdRef = useRef<number | null>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
 
   const debouncedMessage = useDebounce(message, 500);
@@ -196,8 +196,7 @@ export default function ChatInterface() {
 
       analyserRef.current?.getByteTimeDomainData(dataArray);
 
-      canvasCtx.fillStyle = 'rgba(24, 24, 27, 0)';
-      canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+      canvasCtx.clearRect(0, 0, canvas.width, canvas.height);
       canvasCtx.lineWidth = 2;
       canvasCtx.strokeStyle = 'rgb(167, 139, 250)';
       canvasCtx.beginPath();
@@ -237,6 +236,10 @@ export default function ChatInterface() {
     if (animationFrameIdRef.current) {
       cancelAnimationFrame(animationFrameIdRef.current);
       animationFrameIdRef.current = null;
+    }
+    if (canvasRef.current) {
+      const canvasCtx = canvasRef.current.getContext('2d');
+      canvasCtx?.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
     }
     analyserRef.current = null;
     setIsRecording(false);
@@ -378,5 +381,3 @@ export default function ChatInterface() {
     </div>
   );
 }
-
-    
