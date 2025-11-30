@@ -29,7 +29,7 @@ export default function Home() {
           backgroundPosition: 'bottom',
         }}
       >
-        <div className="bg-transparent text-foreground">
+        <div className="bg-transparent text-foreground pt-12">
           <QuickActions />
           <RecentApps />
           <ToolsSection />

@@ -20,7 +20,7 @@ const actions = [
 
 export default function QuickActions() {
   return (
-    <section className="py-12 sm:py-16">
+    <section>
       <div className="container mx-auto">
         <div className="flex flex-col sm:flex-row justify-center items-center gap-4">
           {actions.map((action) => (
@@ -28,7 +28,7 @@ export default function QuickActions() {
               key={action.label}
               size="lg"
               variant="outline"
-              className="w-full sm:w-auto bg-card/10 backdrop-blur-sm border-border/20 text-white hover:bg-neutral-800 hover:text-white hover:border-primary/50 transition-all duration-300 text-base font-medium"
+              className="w-full sm:w-auto bg-card/10 backdrop-blur-sm border-border/20 text-white hover:bg-transparent hover:text-white hover:border-primary/50 transition-all duration-300 text-base font-medium"
             >
               {action.icon}
               {action.label}
