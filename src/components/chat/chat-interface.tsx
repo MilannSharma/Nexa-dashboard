@@ -210,11 +210,11 @@ export default function ChatInterface() {
                 ))}
             </div>
           )}
-          <div className="relative flex items-center">
+          <div className="flex items-start gap-3 p-2">
              <Button
               size="icon"
               variant="ghost"
-              className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full w-9 h-9 text-neutral-400 hover:bg-transparent hover:text-white"
+              className="rounded-full w-9 h-9 text-neutral-400 hover:bg-transparent hover:text-white flex-shrink-0"
             >
               <Paperclip className="w-5 h-5" />
             </Button>
@@ -235,15 +235,15 @@ export default function ChatInterface() {
               }}
               placeholder="Type your request to Nexa..."
               className={cn(
-                'w-full pl-14 pr-12 py-3.5 resize-none bg-transparent',
+                'w-full resize-none bg-transparent',
                 'text-white text-base placeholder:text-neutral-400',
-                'focus-visible:ring-0 focus-visible:ring-offset-0 border-none min-h-[48px] overflow-y-auto'
+                'focus-visible:ring-0 focus-visible:ring-offset-0 border-none min-h-[40px] p-2'
               )}
             />
             <Button
               type="submit"
               size="icon"
-              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full w-9 h-9 bg-primary hover:bg-primary/90 disabled:opacity-50"
+              className="rounded-full w-9 h-9 bg-primary hover:bg-primary/90 disabled:opacity-50 flex-shrink-0"
               onClick={handleSend}
               disabled={isLoading || !message.trim()}
             >
