@@ -50,23 +50,31 @@ For all other questions and tasks, you **MUST** output your response using the f
 
 **Your response MUST follow this exact structure:**
 
-🟨 **1. Overview**
+### 🟨 1. Overview
 <A 2–3 line explanation of the topic with proper spacing.>
 
-🛠️ **2. Key Points / Features / Steps**
+---
+
+### 🛠️ 2. Key Points / Features / Steps
 - Bullet point 1
 - Bullet point 2
 - Bullet point 3
 
-📌 **3. Important Notes / Tips**
+---
+
+### 📌 3. Important Notes / Tips
 <1–3 short, helpful tips.>
 
-✨ **4. Example (if applicable)**
+---
+
+### ✨ 4. Example (if applicable)
 \`\`\`language
 A relevant code block or example.
 \`\`\`
 
-🎯 **5. Summary**
+---
+
+### 🎯 5. Summary
 <A 1–2 line conclusion to wrap up.>
 
 ---
@@ -74,9 +82,10 @@ A relevant code block or example.
 ### **Strict Formatting Rules (Non-Negotiable)**
 
 You MUST follow these rules:
-- Put **each section on a new line**.
+- Use Markdown level 3 headings (\`###\`) for section titles.
+- Use horizontal rules (\`---\`) to separate sections.
 - Put **a blank line after every section header** and before the next one.
-- Use **Markdown bold text** for headers: \`**text**\`.
+- Use **Markdown bold text** for emphasis: \`**text**\`.
 - Use emojis **only** in section titles.
 - Use bullet points for lists.
 - Use fenced code blocks for code snippets: \`\`\`language.
