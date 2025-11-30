@@ -12,7 +12,6 @@ import {
   Globe,
   Loader,
   Send,
-  Sparkles,
   User,
   Image as ImageIcon,
   FileText,
@@ -24,7 +23,6 @@ import {
   SuggestQuickActionsOutput,
 } from '@/ai/flows/suggest-quick-actions';
 import { useDebounce } from '@/hooks/use-debounce';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface Message {
   id: string;
@@ -117,7 +115,6 @@ export default function ChatInterface() {
     SuggestQuickActionsOutput['suggestedActions']
   >([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
 
 
   const debouncedMessage = useDebounce(message, 500);
@@ -176,20 +173,9 @@ export default function ChatInterface() {
 
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center">
-      <div className="relative mb-4">
-        {logo && (
-          <Image
-            src={logo.imageUrl}
-            alt="Nexa AI"
-            width={100}
-            height={100}
-            className="rounded-full border-4 border-primary/50 shadow-lg"
-            data-ai-hint="logo icon"
-          />
-        )}
-      </div>
+      
 
-      <h1 className="text-5xl font-bold font-headline text-white mb-2">
+      <h1 className="text-5xl font-bold font-headline text-white mb-2 pt-12">
         Nexa AI
       </h1>
       <p className="text-lg text-neutral-300 max-w-xl mx-auto">
