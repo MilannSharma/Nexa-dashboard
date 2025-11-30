@@ -1,3 +1,4 @@
+
 import Link from 'next/link';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
@@ -59,8 +60,8 @@ export default function Footer() {
   return (
     <footer className="bg-transparent text-white py-8">
       <div className="container mx-auto">
-        <div className="hidden md:grid grid-cols-2 gap-8 lg:grid-cols-5 bg-black/30 backdrop-blur-sm p-8 rounded-lg border border-neutral-800">
-          <div className="col-span-2 lg:col-span-1 mb-8 lg:mb-0">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-8 bg-black/30 backdrop-blur-sm p-8 rounded-lg border border-neutral-800">
+          <div className="col-span-2 lg:col-span-1 mb-8 md:mb-0">
             <Link href="/" className="flex items-center gap-2">
               {logo && (
                 <Image
@@ -77,7 +78,7 @@ export default function Footer() {
             <p className="mt-4 text-sm text-neutral-400">Your AI desktop assistant.</p>
           </div>
           {menuItems.map((section) => (
-            <div key={section.title}>
+            <div key={section.title} className="col-span-1">
               <h3 className="mb-4 font-semibold text-neutral-200">{section.title}</h3>
               <ul className="space-y-3">
                 {section.links.map((link) => (
@@ -95,8 +96,8 @@ export default function Footer() {
           ))}
         </div>
         <div className="mt-8 flex flex-col-reverse items-center justify-between gap-4 border-t border-neutral-800 pt-8 text-sm font-medium text-neutral-500 md:flex-row">
-          <p>{copyright}</p>
-          <ul className="flex items-center gap-4">
+          <p className="text-center md:text-left">{copyright}</p>
+          <ul className="flex flex-wrap justify-center items-center gap-4">
             {bottomLinks.map((link) => (
               <li key={link.text}>
                 <Link

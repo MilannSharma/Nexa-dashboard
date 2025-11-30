@@ -63,7 +63,7 @@ export default function Header() {
                 <span className="sr-only">Open menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-neutral-900/95 text-white border-neutral-800">
+            <SheetContent side="right" className="bg-neutral-900/95 text-white border-neutral-800 w-full max-w-xs">
               <div className="flex h-full flex-col p-6">
                 <div className="flex items-center justify-between">
                    <Link href="/" className="flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>

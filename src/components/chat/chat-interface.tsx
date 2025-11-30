@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
@@ -114,12 +115,12 @@ export default function ChatInterface() {
   };
 
   return (
-    <div className="w-full max-w-3xl flex flex-col items-center">
+    <div className="w-full max-w-3xl flex flex-col items-center px-4">
       <div className="text-center mb-8">
-        <h1 className="text-5xl font-bold font-headline text-white drop-shadow-md">
+        <h1 className="text-4xl sm:text-5xl font-bold font-headline text-white drop-shadow-md">
           Nexa AI
         </h1>
-        <p className="mt-2 text-neutral-300">
+        <p className="mt-2 text-neutral-300 text-sm sm:text-base">
           Build something amazing — just start typing below.
         </p>
       </div>
@@ -172,7 +173,7 @@ export default function ChatInterface() {
           </div>
         </div>
 
-        <div className="flex items-center justify-center flex-wrap gap-3 mt-6">
+        <div className="flex items-center justify-center flex-wrap gap-2 sm:gap-3 mt-6">
           {suggestedActions.map((label) => {
             const action = ALL_QUICK_ACTIONS[label];
             if (!action) return null;
