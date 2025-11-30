@@ -16,6 +16,8 @@ import {
   Image as ImageIcon,
   FileText,
   Paperclip,
+  Mic,
+  Square,
 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { generateChatResponse } from '@/ai/flows/generate-chat-response';
@@ -112,6 +114,7 @@ export default function ChatInterface() {
   const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
   const [suggestedActions, setSuggestedActions] = useState<
     SuggestQuickActionsOutput['suggestedActions']
   >([]);
@@ -171,6 +174,10 @@ export default function ChatInterface() {
       setIsLoading(false);
     }
   }, [message]);
+
+  const handleMicClick = () => {
+    setIsRecording((prev) => !prev);
+  };
 
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center">
@@ -240,6 +247,14 @@ export default function ChatInterface() {
                 'focus-visible:ring-0 focus-visible:ring-offset-0 border-none min-h-[40px] p-2'
               )}
             />
+            <Button
+              size="icon"
+              variant="ghost"
+              className="rounded-full w-9 h-9 text-neutral-400 hover:bg-transparent hover:text-white flex-shrink-0"
+              onClick={handleMicClick}
+            >
+              {isRecording ? <Square className="w-5 h-5 text-red-500" /> : <Mic className="w-5 h-5" />}
+            </Button>
             <Button
               type="submit"
               size="icon"
