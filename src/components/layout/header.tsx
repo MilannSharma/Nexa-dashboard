@@ -21,7 +21,7 @@ export default function Header() {
   const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-20 bg-transparent text-white border-b border-white/20">
+    <header className="fixed top-0 left-0 right-0 z-20 bg-transparent text-white">
       <div className="container mx-auto flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           {logo && (
@@ -78,7 +78,7 @@ export default function Header() {
                     )}
                     <span className="text-lg font-bold font-headline">Nexa</span>
                    </Link>
-                  <Button variant="ghost" size="icon" onClick={() => setIsMenuОpen(false)} className="hover:bg-neutral-800">
+                  <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(false)} className="hover:bg-neutral-800">
                     <X className="h-6 w-6" />
                     <span className="sr-only">Close menu</span>
                   </Button>
