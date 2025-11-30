@@ -129,7 +129,6 @@ export default function ChatInterface() {
     setMessage("");
     setIsLoading(true);
     
-    // Reset textarea height after sending
     if (textareaRef.current) {
         textareaRef.current.style.height = "auto";
     }
@@ -177,10 +176,6 @@ export default function ChatInterface() {
               e.preventDefault();
               handleSend();
             }
-          }}
-          onBlur={() => {
-            // prevent ScrollArea re-render from stealing focus
-            setTimeout(() => textareaRef.current?.focus(), 0);
           }}
           placeholder="Type your request to Nexa..."
           className="w-full px-4 py-3.5 pr-12 resize-none bg-transparent
@@ -327,3 +322,5 @@ function QuickAction({ icon, label, onClick }: QuickActionProps) {
     </Button>
   );
 }
+
+    
