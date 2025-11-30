@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
+import Image from "next/image";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -16,9 +17,18 @@ import {
   Palette,
   Layers,
   Rocket,
+  Loader2,
 } from "lucide-react";
 import { useDebounce } from "@/hooks/use-debounce";
 import { suggestQuickActions } from "@/ai/flows/suggest-quick-actions";
+import { generateChatResponse } from "@/ai/flows/generate-chat-response";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
+
+interface Message {
+  id: string;
+  text: string;
+  sender: "user" | "nexa";
+}
 
 interface AutoResizeProps {
   minHeight: number;
@@ -77,12 +87,23 @@ const DEFAULT_QUICK_ACTIONS = [
 
 export default function ChatInterface() {
   const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState<Message[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
   const { textareaRef, adjustHeight } = useAutoResizeTextarea({
     minHeight: 48,
     maxHeight: 200,
   });
   const [suggestedActions, setSuggestedActions] = useState<string[]>(DEFAULT_QUICK_ACTIONS);
   const debouncedMessage = useDebounce(message, 500);
+  const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   useEffect(() => {
     const getSuggestions = async () => {
@@ -95,7 +116,7 @@ export default function ChatInterface() {
           if (result.suggestedActions && result.suggestedActions.length > 0) {
             setSuggestedActions(result.suggestedActions);
           } else {
-             setSuggestedActions(DEFAULT_QUICK_ACTIONS);
+            setSuggestedActions(DEFAULT_QUICK_ACTIONS);
           }
         } catch (error) {
           console.error("Error suggesting quick actions:", error);
@@ -108,22 +129,73 @@ export default function ChatInterface() {
     getSuggestions();
   }, [debouncedMessage]);
 
-  const handleSend = () => {
-    console.log("Sending message:", message);
+  const handleSend = async () => {
+    if (!message.trim()) return;
+
+    const newUserMessage: Message = {
+      id: `user-${Date.now()}`,
+      text: message,
+      sender: "user",
+    };
+
+    setMessages((prev) => [...prev, newUserMessage]);
     setMessage("");
     adjustHeight(true);
+    setIsLoading(true);
+
+    try {
+      const result = await generateChatResponse({ message: newUserMessage.text });
+      const nexaResponse: Message = {
+        id: `nexa-${Date.now()}`,
+        text: result.response,
+        sender: "nexa",
+      };
+      setMessages((prev) => [...prev, nexaResponse]);
+    } catch (error) {
+      console.error("Error generating response:", error);
+      const errorResponse: Message = {
+        id: `nexa-error-${Date.now()}`,
+        text: "Sorry, I'm having trouble connecting. Please try again later.",
+        sender: "nexa",
+      };
+      setMessages((prev) => [...prev, errorResponse]);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleQuickActionClick = (action: string) => {
+    setMessage(action);
+    textareaRef.current?.focus();
   };
 
   return (
-    <div className="w-full max-w-3xl flex flex-col items-center px-4">
-      <div className="text-center mb-8">
-        <h1 className="text-4xl sm:text-5xl font-bold font-headline text-white drop-shadow-md">
-          Nexa AI
-        </h1>
-        <p className="mt-2 text-neutral-300 text-sm sm:text-base">
-          Build something amazing — just start typing below.
-        </p>
+    <div className="w-full max-w-3xl flex flex-col items-center px-4 h-[80vh] sm:h-auto">
+      <div
+        className={cn(
+          "w-full flex-grow flex flex-col justify-end transition-all duration-300",
+          messages.length > 0 ? "mb-8" : "mb-0"
+        )}
+      >
+        <div className="space-y-4 overflow-y-auto max-h-[calc(80vh-250px)] sm:max-h-[50vh]">
+          {messages.map((msg) => (
+            <ChatMessage key={msg.id} message={msg} />
+          ))}
+          {isLoading && <LoadingIndicator />}
+          <div ref={messagesEndRef} />
+        </div>
       </div>
+
+      {messages.length === 0 && (
+        <div className="text-center mb-8">
+          <h1 className="text-4xl sm:text-5xl font-bold font-headline text-white drop-shadow-md">
+            Nexa AI
+          </h1>
+          <p className="mt-2 text-neutral-300 text-sm sm:text-base">
+            Build something amazing — just start typing below.
+          </p>
+        </div>
+      )}
 
       <div className="w-full">
         <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700 shadow-2xl">
@@ -135,10 +207,10 @@ export default function ChatInterface() {
               adjustHeight();
             }}
             onKeyDown={(e) => {
-                if (e.key === 'Enter' && !e.shiftKey) {
-                    e.preventDefault();
-                    if(message.trim()) handleSend();
-                }
+              if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                if (message.trim()) handleSend();
+              }
             }}
             placeholder="Type your request to Nexa..."
             className={cn(
@@ -150,17 +222,17 @@ export default function ChatInterface() {
             style={{ overflow: "hidden" }}
           />
           <div className="absolute bottom-3 right-3 flex items-center gap-2">
-             <Button
-                variant="ghost"
-                size="icon"
-                className="text-neutral-400 hover:text-white hover:bg-neutral-700 h-8 w-8"
-              >
-                <Paperclip className="w-4 h-4" />
-                <span className="sr-only">Attach file</span>
-              </Button>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="text-neutral-400 hover:text-white hover:bg-neutral-700 h-8 w-8"
+            >
+              <Paperclip className="w-4 h-4" />
+              <span className="sr-only">Attach file</span>
+            </Button>
             <Button
               onClick={handleSend}
-              disabled={!message.trim()}
+              disabled={!message.trim() || isLoading}
               size="icon"
               className={cn(
                 "h-8 w-8 rounded-lg transition-colors",
@@ -177,9 +249,70 @@ export default function ChatInterface() {
           {suggestedActions.map((label) => {
             const action = ALL_QUICK_ACTIONS[label];
             if (!action) return null;
-            return <QuickAction key={label} icon={action.icon} label={label} />;
+            return (
+              <QuickAction
+                key={label}
+                icon={action.icon}
+                label={label}
+                onClick={() => handleQuickActionClick(label)}
+              />
+            );
           })}
         </div>
+      </div>
+    </div>
+  );
+}
+
+interface ChatMessageProps {
+  message: Message;
+}
+
+function ChatMessage({ message }: ChatMessageProps) {
+  const isNexa = message.sender === 'nexa';
+  const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
+  return (
+    <div className={cn('flex items-start gap-3', isNexa ? 'justify-start' : 'justify-end')}>
+      {isNexa && logo && (
+         <Image
+            src={logo.imageUrl}
+            alt="Nexa"
+            width={32}
+            height={32}
+            className="rounded-full"
+            data-ai-hint={logo.imageHint}
+          />
+      )}
+      <div
+        className={cn(
+          'max-w-md rounded-2xl p-3 text-white',
+          isNexa
+            ? 'bg-neutral-800/80 rounded-tl-none'
+            : 'bg-primary/80 rounded-br-none'
+        )}
+      >
+        <p className="text-sm leading-relaxed">{message.text}</p>
+      </div>
+       {!isNexa && <CircleUserRound className="w-8 h-8 text-neutral-400" />}
+    </div>
+  );
+}
+
+function LoadingIndicator() {
+  const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
+  return (
+    <div className="flex items-center gap-3 justify-start">
+        {logo && (
+         <Image
+            src={logo.imageUrl}
+            alt="Nexa"
+            width={32}
+            height={32}
+            className="rounded-full"
+          />
+      )}
+      <div className="bg-neutral-800/80 rounded-2xl p-3 rounded-tl-none">
+        <Loader2 className="w-5 h-5 text-white animate-spin" />
       </div>
     </div>
   );
@@ -188,12 +321,14 @@ export default function ChatInterface() {
 interface QuickActionProps {
   icon: React.ReactNode;
   label: string;
+  onClick: () => void;
 }
 
-function QuickAction({ icon, label }: QuickActionProps) {
+function QuickAction({ icon, label, onClick }: QuickActionProps) {
   return (
     <Button
       variant="outline"
+      onClick={onClick}
       className="flex items-center gap-2 rounded-full border-neutral-700 bg-black/50 text-neutral-300 hover:text-white hover:bg-neutral-700 transition-all duration-300 ease-in-out transform hover:scale-105"
     >
       {icon}
