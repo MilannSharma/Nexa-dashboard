@@ -57,7 +57,7 @@ export default function Footer() {
   const copyright = `© ${new Date().getFullYear()} Nexa. All rights reserved.`;
 
   return (
-    <footer className="absolute bottom-0 left-0 right-0 z-20 bg-transparent text-white py-8">
+    <footer className="bg-transparent text-white py-8">
       <div className="container mx-auto">
         <div className="hidden md:grid grid-cols-2 gap-8 lg:grid-cols-5 bg-black/30 backdrop-blur-sm p-8 rounded-lg border border-neutral-800">
           <div className="col-span-2 lg:col-span-1 mb-8 lg:mb-0">
