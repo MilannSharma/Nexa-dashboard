@@ -31,42 +31,6 @@ interface Message {
   sender: "user" | "nexa";
 }
 
-interface AutoResizeProps {
-  value: string;
-  minHeight?: number;
-  maxHeight?: number;
-}
-
-function useAutoResizeTextarea({
-  value,
-  minHeight = 48,
-  maxHeight = 200,
-}: AutoResizeProps) {
-  const textareaRef = useRef<HTMLTextAreaElement>(null);
-
-  const adjustHeight = useCallback(() => {
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = 'auto'; // Reset height to recalculate
-      const newHeight = Math.min(Math.max(textarea.scrollHeight, minHeight), maxHeight);
-      textarea.style.height = `${newHeight}px`;
-    }
-  }, [minHeight, maxHeight]);
-
-  useEffect(() => {
-    adjustHeight();
-  }, [value, adjustHeight]);
-  
-  const resetHeight = useCallback(() => {
-    const textarea = textareaRef.current;
-    if (textarea) {
-      textarea.style.height = `${minHeight}px`;
-    }
-  }, [minHeight]);
-
-  return { textareaRef, resetHeight };
-}
-
 const ALL_QUICK_ACTIONS: { [key: string]: { icon: React.ReactNode } } = {
   "Generate Code": { icon: <Code2 className="w-4 h-4" /> },
   "Launch App": { icon: <Rocket className="w-4 h-4" /> },
@@ -91,13 +55,10 @@ export default function ChatInterface() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const { textareaRef, resetHeight } = useAutoResizeTextarea({
-    value: message,
-  });
   const [suggestedActions, setSuggestedActions] = useState<string[]>(DEFAULT_QUICK_ACTIONS);
   const debouncedMessage = useDebounce(message, 500);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
-
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
   const [subtitleIndex, setSubtitleIndex] = useState(0);
 
   useEffect(() => {
@@ -105,6 +66,24 @@ export default function ChatInterface() {
       setSubtitleIndex((prevIndex) => (prevIndex + 1) % SUBTITLES.length);
     }, 4000);
     return () => clearInterval(interval);
+  }, []);
+
+  // Stable auto-resize logic for the textarea
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = "auto";
+      const maxHeight = 200;
+      const newHeight = Math.min(textarea.scrollHeight, maxHeight);
+      textarea.style.height = `${newHeight}px`;
+    }
+  }, [message]);
+  
+  const resetHeight = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = '48px';
+    }
   }, []);
 
 
@@ -207,7 +186,7 @@ export default function ChatInterface() {
             "focus-visible:ring-0 focus-visible:ring-offset-0",
             "placeholder:text-neutral-400 min-h-[48px]"
           )}
-          style={{ overflow: "hidden" }}
+          style={{ overflowY: "auto" }}
           rows={1}
         />
         <div className="absolute bottom-3 right-3 flex items-center gap-2">
