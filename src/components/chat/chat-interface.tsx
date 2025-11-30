@@ -89,7 +89,7 @@ export default function ChatInterface() {
   };
 
   useEffect(() => {
-    scrollToBottom();
+    setTimeout(scrollToBottom, 10);
   }, [messages, isLoading]);
 
   useEffect(() => {
@@ -127,11 +127,16 @@ export default function ChatInterface() {
 
     setMessages((prev) => [...prev, newUserMessage]);
     setMessage("");
-    setIsLoading(true);
-    
+
     if (textareaRef.current) {
-        textareaRef.current.style.height = "auto";
+      textareaRef.current.style.setProperty("height", "48px", "important");
+      textareaRef.current.focus();
+      if (textareaRef.current.setSelectionRange) {
+        textareaRef.current.setSelectionRange(0, 0);
+      }
     }
+
+    setIsLoading(true);
 
     try {
       const result = await generateChatResponse({ message: newUserMessage.text });
