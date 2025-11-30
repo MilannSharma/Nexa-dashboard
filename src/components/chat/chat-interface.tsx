@@ -24,6 +24,7 @@ import {
   SuggestQuickActionsOutput,
 } from '@/ai/flows/suggest-quick-actions';
 import { useDebounce } from '@/hooks/use-debounce';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 interface Message {
   id: string;
@@ -116,6 +117,8 @@ export default function ChatInterface() {
     SuggestQuickActionsOutput['suggestedActions']
   >([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
+
 
   const debouncedMessage = useDebounce(message, 500);
 
@@ -146,6 +149,10 @@ export default function ChatInterface() {
     setMessage('');
     setIsLoading(true);
 
+    if (textareaRef.current) {
+      textareaRef.current.style.height = '48px';
+    }
+
     try {
       const { response } = await generateChatResponse({ message });
       const aiMessage: Message = {
@@ -170,21 +177,20 @@ export default function ChatInterface() {
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center">
       <div className="relative mb-4">
-        <Image
-          src="https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/ruixen_logo_2.png"
-          alt="Ruixen AI"
-          width={100}
-          height={100}
-          className="rounded-full border-4 border-primary/50 shadow-lg"
-          data-ai-hint="logo icon"
-        />
-        <div className="absolute -bottom-2 -right-2 bg-primary p-2 rounded-full border-4 border-background">
-          <Sparkles className="w-6 h-6 text-primary-foreground" />
-        </div>
+        {logo && (
+          <Image
+            src={logo.imageUrl}
+            alt="Nexa AI"
+            width={100}
+            height={100}
+            className="rounded-full border-4 border-primary/50 shadow-lg"
+            data-ai-hint="logo icon"
+          />
+        )}
       </div>
 
       <h1 className="text-5xl font-bold font-headline text-white mb-2">
-        Ruixen AI
+        Nexa AI
       </h1>
       <p className="text-lg text-neutral-300 max-w-xl mx-auto">
         Your intelligent desktop assistant, ready to supercharge your
