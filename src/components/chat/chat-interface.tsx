@@ -49,7 +49,8 @@ function useAutoResizeTextarea({ minHeight, maxHeight }: AutoResizeProps) {
         return;
       }
 
-      textarea.style.height = "auto";
+      // Reset height to minHeight before calculating the new height
+      textarea.style.height = `${minHeight}px`;
       const newHeight = Math.max(
         minHeight,
         Math.min(textarea.scrollHeight, maxHeight ?? Infinity)
@@ -253,7 +254,7 @@ export default function ChatInterface() {
   return (
     <div className="w-full max-w-3xl flex flex-col h-full pt-4 pb-4">
         {messages.length === 0 ? (
-           <div className="flex-grow flex flex-col justify-center items-center">
+          <div className="flex-grow flex flex-col justify-center items-center">
             <div className="text-center mb-8">
                 <h1 className="text-5xl sm:text-6xl font-bold font-headline text-white drop-shadow-md">
                   Nexa <span className="text-primary">{SUBTITLES[subtitleIndex]}</span>
@@ -262,7 +263,9 @@ export default function ChatInterface() {
                 Build something amazing — just start typing below.
                 </p>
             </div>
-            <ChatInput />
+            <div className="w-full">
+              <ChatInput />
+            </div>
           </div>
         ) : (
            <div className="flex-grow flex flex-col justify-end">
@@ -274,7 +277,7 @@ export default function ChatInterface() {
                 {isLoading && <LoadingIndicator />}
                 </div>
             </ScrollArea>
-            <div className="mt-auto">
+            <div className="mt-auto pt-4">
               <ChatInput />
             </div>
            </div>
@@ -355,3 +358,5 @@ function QuickAction({ icon, label, onClick }: QuickActionProps) {
     </Button>
   );
 }
+
+    
