@@ -5,6 +5,7 @@ import { PlaceHolderImages } from '@/lib/placeholder-images';
 import RecentApps from '@/components/home/recent-apps';
 import ToolsSection from '@/components/home/tools-section';
 import Footer from '@/components/layout/footer';
+import QuickActions from '@/components/home/quick-actions';
 
 export default function Home() {
   return (
@@ -29,6 +30,7 @@ export default function Home() {
         }}
       >
         <div className="bg-transparent text-foreground">
+          <QuickActions />
           <RecentApps />
           <ToolsSection />
           <Footer />
