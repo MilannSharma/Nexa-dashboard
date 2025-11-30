@@ -14,6 +14,8 @@ import {
   Send,
   Sparkles,
   User,
+  Image as ImageIcon,
+  FileText,
 } from 'lucide-react';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { generateChatResponse } from '@/ai/flows/generate-chat-response';
@@ -34,6 +36,16 @@ const quickActions = [
     action: 'generate-code',
     label: 'Generate Code',
     icon: <Code />,
+  },
+  {
+    action: 'generate-image',
+    label: 'Generate Image',
+    icon: <ImageIcon />,
+  },
+  {
+    action: 'summarize-text',
+    label: 'Summarize',
+    icon: <FileText />,
   },
   {
     action: 'launch-app',
