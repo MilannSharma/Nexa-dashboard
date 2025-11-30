@@ -48,7 +48,7 @@ const ChatMessage = ({ message }: { message: Message }) => {
           <p className="text-base">{message.text}</p>
         ) : (
           <ReactMarkdown
-            className="prose prose-invert"
+            className="prose prose-invert prose-hr:my-4"
           >
             {message.text}
           </ReactMarkdown>
