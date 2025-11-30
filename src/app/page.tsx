@@ -11,9 +11,9 @@ export default function Home() {
 
   return (
     <div className="flex flex-col flex-1">
-      <div className="relative h-screen w-full overflow-hidden flex flex-col">
+      <div className="relative h-screen w-full overflow-hidden flex flex-col bg-black">
         {bgImage && (
-          <div className="fixed inset-0 -z-10 h-screen">
+          <div className="fixed inset-0 -z-10 h-screen opacity-30">
             <Image
               src={bgImage.imageUrl}
               alt={bgImage.description}
