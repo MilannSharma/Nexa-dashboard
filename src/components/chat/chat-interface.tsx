@@ -1,57 +1,91 @@
 
-"use client";
+'use client';
 
-import React, { useState, useRef, useEffect, useCallback } from "react";
-import Image from "next/image";
-import { Textarea } from "@/components/ui/textarea";
-import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import React, { useState, useRef, useCallback } from 'react';
+import Image from 'next/image';
+import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import {
-  ImageIcon,
-  FileUp,
-  MonitorIcon,
-  CircleUserRound,
-  ArrowUpIcon,
-  Paperclip,
-  Code2,
-  Palette,
-  Layers,
-  Rocket,
-  Loader2,
-} from "lucide-react";
-import { useDebounce } from "@/hooks/use-debounce";
-import { suggestQuickActions } from "@/ai/flows/suggest-quick-actions";
-import { generateChatResponse } from "@/ai/flows/generate-chat-response";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
-import { ScrollArea } from "@/components/ui/scroll-area";
+  Bot,
+  Code,
+  Globe,
+  Loader,
+  Send,
+  Sparkles,
+  User,
+} from 'lucide-react';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { generateChatResponse } from '@/ai/flows/generate-chat-response';
+import {
+  suggestQuickActions,
+  SuggestQuickActionsOutput,
+} from '@/ai/flows/suggest-quick-actions';
+import { useDebounce } from '@/hooks/use-debounce';
 
 interface Message {
   id: string;
   text: string;
-  sender: "user" | "nexa";
+  sender: 'user' | 'ai';
 }
 
-const ALL_QUICK_ACTIONS: { [key: string]: { icon: React.ReactNode } } = {
-  "Generate Code": { icon: <Code2 className="w-4 h-4" /> },
-  "Launch App": { icon: <Rocket className="w-4 h-4" /> },
-  "UI Components": { icon: <Layers className="w-4 h-4" /> },
-  "Theme Ideas": { icon: <Palette className="w-4 h-4" /> },
-  "User Dashboard": { icon: <CircleUserRound className="w-4 h-4" /> },
-  "Landing Page": { icon: <MonitorIcon className="w-4 h-4" /> },
-  "Upload Docs": { icon: <FileUp className="w-4 h-4" /> },
-  "Image Assets": { icon: <ImageIcon className="w-4 h-4" /> },
-};
-
-const DEFAULT_QUICK_ACTIONS = [
-  "Generate Code",
-  "Generate Images",
-  "Design UI Components",
-  "Create Landing Page",
+const quickActions = [
+  {
+    action: 'generate-code',
+    label: 'Generate Code',
+    icon: <Code />,
+  },
+  {
+    action: 'launch-app',
+    label: 'Launch App',
+    icon: <Globe />,
+  },
 ];
 
-const SUBTITLES = ["Desktop Assistant", "Personal Assistant"];
+const ChatMessage = ({ message }: { message: Message }) => {
+  const isUser = message.sender === 'user';
+  return (
+    <div className={cn('flex items-start gap-3', isUser && 'justify-end')}>
+      <div
+        className={cn(
+          'flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center',
+          isUser ? 'bg-primary text-primary-foreground' : 'bg-card'
+        )}
+      >
+        {isUser ? <User size={18} /> : <Bot size={18} />}
+      </div>
+      <div
+        className={cn(
+          'max-w-[75%] rounded-2xl p-3.5',
+          isUser
+            ? 'bg-primary text-primary-foreground rounded-br-none'
+            : 'bg-card text-card-foreground rounded-bl-none'
+        )}
+      >
+        <p className="text-base">{message.text}</p>
+      </div>
+    </div>
+  );
+};
 
-const MessageList = React.memo(function MessageList({ messages, isLoading }: any) {
+const LoadingIndicator = () => (
+  <div className="flex items-center gap-3">
+    <div className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center bg-card">
+      <Bot size={18} />
+    </div>
+    <div className="bg-card rounded-2xl p-3.5 rounded-bl-none">
+      <Loader className="w-5 h-5 animate-spin" />
+    </div>
+  </div>
+);
+
+const MessageList = React.memo(function MessageList({
+  messages,
+  isLoading,
+}: {
+  messages: Message[];
+  isLoading: boolean;
+}) {
   return (
     <div className="space-y-4 pr-4">
       {messages.map((msg: any) => (
@@ -63,263 +97,149 @@ const MessageList = React.memo(function MessageList({ messages, isLoading }: any
 });
 
 export default function ChatInterface() {
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [suggestedActions, setSuggestedActions] = useState<string[]>(DEFAULT_QUICK_ACTIONS);
-  const debouncedMessage = useDebounce(message, 500);
-  const scrollAreaRef = useRef<HTMLDivElement>(null);
+  const [suggestedActions, setSuggestedActions] = useState<
+    SuggestQuickActionsOutput['suggestedActions']
+  >([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const [subtitleIndex, setSubtitleIndex] = useState(0);
 
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSubtitleIndex((prevIndex) => (prevIndex + 1) % SUBTITLES.length);
-    }, 4000);
-    return () => clearInterval(interval);
-  }, []);
+  const debouncedMessage = useDebounce(message, 500);
 
-  const scrollToBottom = () => {
-    if (scrollAreaRef.current) {
-      scrollAreaRef.current.scrollTo({
-        top: scrollAreaRef.current.scrollHeight,
-        behavior: 'smooth'
-      });
-    }
-  };
-
-  useEffect(() => {
-    setTimeout(scrollToBottom, 10);
-  }, [messages, isLoading]);
-
-  useEffect(() => {
-    const getSuggestions = async () => {
+  React.useEffect(() => {
+    async function getSuggestions() {
       if (debouncedMessage.trim().length > 2) {
-        try {
-          const result = await suggestQuickActions({
-            userInput: debouncedMessage,
-            availableActions: Object.keys(ALL_QUICK_ACTIONS),
-          });
-          if (result.suggestedActions && result.suggestedActions.length > 0) {
-            setSuggestedActions(result.suggestedActions);
-          } else {
-            setSuggestedActions(DEFAULT_QUICK_ACTIONS);
-          }
-        } catch (error) {
-          console.error("Error suggesting quick actions:", error);
-          setSuggestedActions(DEFAULT_QUICK_ACTIONS);
-        }
+        const { suggestedActions } = await suggestQuickActions({
+          userInput: debouncedMessage,
+          availableActions: quickActions.map((qa) => qa.action),
+        });
+        setSuggestedActions(suggestedActions);
       } else {
-        setSuggestedActions(DEFAULT_QUICK_ACTIONS);
+        setSuggestedActions([]);
       }
-    };
+    }
     getSuggestions();
   }, [debouncedMessage]);
 
-  const handleSend = async () => {
+  const handleSend = useCallback(async () => {
     if (!message.trim()) return;
 
-    const newUserMessage: Message = {
-      id: `user-${Date.now()}`,
+    const userMessage: Message = {
+      id: Date.now().toString(),
       text: message,
-      sender: "user",
+      sender: 'user',
     };
-
-    setMessages((prev) => [...prev, newUserMessage]);
-    setMessage("");
-
-    if (textareaRef.current) {
-      textareaRef.current.focus();
-    }
-
+    setMessages((prev) => [...prev, userMessage]);
+    setMessage('');
     setIsLoading(true);
 
     try {
-      const result = await generateChatResponse({ message: newUserMessage.text });
-      const nexaResponse: Message = {
-        id: `nexa-${Date.now()}`,
-        text: result.response,
-        sender: "nexa",
+      const { response } = await generateChatResponse({ message });
+      const aiMessage: Message = {
+        id: Date.now().toString() + '-ai',
+        text: response,
+        sender: 'ai',
       };
-      setMessages((prev) => [...prev, nexaResponse]);
+      setMessages((prev) => [...prev, aiMessage]);
     } catch (error) {
-      console.error("Error generating response:", error);
-      const errorResponse: Message = {
-        id: `nexa-error-${Date.now()}`,
-        text: "Sorry, I'm having trouble connecting. Please try again later.",
-        sender: "nexa",
+      console.error('Error generating chat response:', error);
+      const errorMessage: Message = {
+        id: Date.now().toString() + '-error',
+        text: 'Sorry, something went wrong. Please try again.',
+        sender: 'ai',
       };
-      setMessages((prev) => [...prev, errorResponse]);
+      setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [message]);
 
-  const handleQuickActionClick = (action: string) => {
-    setMessage(action);
-    textareaRef.current?.focus();
-  };
-
-  const ChatInput = () => (
-    <div className="w-full">
-      <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700">
-        <Textarea
-          ref={textareaRef}
-          value={message}
-          onChange={(e) => {
-            setMessage(e.target.value);
-            const el = e.target;
-            el.style.height = "auto";
-            el.style.height = Math.min(el.scrollHeight, 200) + "px";
-          }}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
-              e.preventDefault();
-              handleSend();
-            }
-          }}
-          placeholder="Type your request to Nexa..."
-          className="w-full px-4 py-3.5 pr-12 resize-none bg-transparent
-             text-white text-base placeholder:text-neutral-400
-             focus-visible:ring-0 min-h-[48px] max-h-[200px] overflow-y-auto"
+  return (
+    <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center">
+      <div className="relative mb-4">
+        <Image
+          src="https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/ruixen_logo_2.png"
+          alt="Ruixen AI"
+          width={100}
+          height={100}
+          className="rounded-full border-4 border-primary/50 shadow-lg"
+          data-ai-hint="logo icon"
         />
-        <div className="absolute bottom-3 right-3 flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="text-white hover:text-white hover:bg-neutral-700 h-8 w-8"
-          >
-            <Paperclip className="w-4 h-4" />
-            <span className="sr-only">Attach file</span>
-          </Button>
-          <Button
-            onClick={handleSend}
-            disabled={!message.trim() || isLoading}
-            size="icon"
-            className="h-8 w-8 bg-neutral-700 text-neutral-400 hover:bg-neutral-600 disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed"
-          >
-            <ArrowUpIcon className="w-4 h-4" />
-            <span className="sr-only">Send</span>
-          </Button>
+        <div className="absolute -bottom-2 -right-2 bg-primary p-2 rounded-full border-4 border-background">
+          <Sparkles className="w-6 h-6 text-primary-foreground" />
         </div>
       </div>
 
-      <div className="flex items-center justify-center flex-wrap gap-2 sm:gap-3 mt-6">
-        {suggestedActions.map((label) => {
-          const action = ALL_QUICK_ACTIONS[label];
-          if (!action) return null;
-          return (
-            <QuickAction
-              key={label}
-              icon={action.icon}
-              label={label}
-              onClick={() => handleQuickActionClick(label)}
+      <h1 className="text-5xl font-bold font-headline text-white mb-2">
+        Ruixen AI
+      </h1>
+      <p className="text-lg text-neutral-300 max-w-xl mx-auto">
+        Your intelligent desktop assistant, ready to supercharge your
+        productivity.
+      </p>
+
+      <div className="mt-8 w-full p-2 rounded-2xl bg-card/20 backdrop-blur-sm border border-border/20 shadow-2xl">
+        <ScrollArea
+          className="w-full h-[50vh] p-4"
+          scrollHideDelay={0}
+        >
+          <MessageList messages={messages} isLoading={isLoading} />
+        </ScrollArea>
+
+        <div className="relative p-2 border-t border-border/20">
+          {suggestedActions.length > 0 && (
+            <div className="flex items-center gap-2 mb-2 px-2">
+              {quickActions
+                .filter((qa) => suggestedActions.includes(qa.action))
+                .map((qa) => (
+                  <Button
+                    key={qa.action}
+                    variant="outline"
+                    size="sm"
+                    className="bg-card/50 border-border/50 hover:bg-card/80"
+                  >
+                    {qa.icon}
+                    <span>{qa.label}</span>
+                  </Button>
+                ))}
+            </div>
+          )}
+          <div className="relative flex items-center">
+            <Textarea
+              ref={textareaRef}
+              value={message}
+              onChange={(e) => {
+                setMessage(e.target.value);
+                const el = e.target;
+                el.style.height = "auto";
+                el.style.height = Math.min(el.scrollHeight, 200) + "px";
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  handleSend();
+                }
+              }}
+              placeholder="Type your request to Nexa..."
+              className={cn(
+                'w-full pl-4 pr-12 py-3.5 resize-none bg-transparent',
+                'text-white text-base placeholder:text-neutral-400',
+                'focus-visible:ring-0 focus-visible:ring-offset-0 border-none min-h-[48px] overflow-y-auto'
+              )}
             />
-          );
-        })}
-      </div>
-    </div>
-  );
-
-  return (
-    <div className="w-full max-w-3xl flex flex-col h-full pt-4 pb-4">
-        {messages.length === 0 ? (
-          <div className="flex-grow flex flex-col justify-center items-center">
-            <div className="text-center mb-8">
-                <h1 className="text-5xl sm:text-6xl font-bold font-headline text-white drop-shadow-md">
-                  Nexa <span className="text-primary">{SUBTITLES[subtitleIndex]}</span>
-                </h1>
-                <p className="mt-2 text-neutral-200 text-sm sm:text-base">
-                Build something amazing — just start typing below.
-                </p>
-            </div>
-            <div className="w-full">
-              <ChatInput />
-            </div>
+            <Button
+              type="submit"
+              size="icon"
+              className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full w-9 h-9 bg-primary hover:bg-primary/90 disabled:opacity-50"
+              onClick={handleSend}
+              disabled={isLoading || !message.trim()}
+            >
+              <Send className="w-5 h-5" />
+            </Button>
           </div>
-        ) : (
-           <div className="flex-grow flex flex-col justify-end">
-            <ScrollArea className="w-full h-[50vh]" scrollHideDelay={0}>
-              <MessageList messages={messages} isLoading={isLoading} />
-            </ScrollArea>
-            <div className="mt-auto pt-4">
-              <ChatInput />
-            </div>
-           </div>
-        )}
-    </div>
-  );
-}
-
-interface ChatMessageProps {
-  message: Message;
-}
-
-function ChatMessage({ message }: ChatMessageProps) {
-  const isNexa = message.sender === 'nexa';
-  const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
-  return (
-    <div className={cn('flex items-start gap-3', isNexa ? 'justify-start' : 'justify-end')}>
-      {isNexa && logo && (
-         <Image
-            src={logo.imageUrl}
-            alt="Nexa"
-            width={32}
-            height={32}
-            className="rounded-full flex-shrink-0"
-            data-ai-hint={logo.imageHint}
-          />
-      )}
-      <div
-        className={cn(
-          'max-w-md rounded-2xl p-3',
-          isNexa
-            ? 'bg-muted rounded-tl-none text-foreground'
-            : 'bg-primary rounded-br-none text-primary-foreground'
-        )}
-      >
-        <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>
-      </div>
-       {!isNexa && <CircleUserRound className="w-8 h-8 text-neutral-300 flex-shrink-0" />}
-    </div>
-  );
-}
-
-function LoadingIndicator() {
-  const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
-  return (
-    <div className="flex items-center gap-3 justify-start">
-        {logo && (
-         <Image
-            src={logo.imageUrl}
-            alt="Nexa"
-            width={32}
-            height={32}
-            className="rounded-full"
-          />
-      )}
-      <div className="bg-muted rounded-2xl p-3 rounded-tl-none">
-        <Loader2 className="w-5 h-5 text-foreground animate-spin" />
+        </div>
       </div>
     </div>
-  );
-}
-
-interface QuickActionProps {
-  icon: React.ReactNode;
-  label: string;
-  onClick: () => void;
-}
-
-function QuickAction({ icon, label, onClick }: QuickActionProps) {
-  return (
-    <Button
-      variant="outline"
-      onClick={onClick}
-      className="flex items-center gap-2 rounded-full border-neutral-700 bg-black/50 text-neutral-300 hover:text-white hover:bg-neutral-700"
-    >
-      {icon}
-      <span className="text-xs font-medium">{label}</span>
-    </Button>
   );
 }
