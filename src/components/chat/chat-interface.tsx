@@ -23,6 +23,7 @@ import { useDebounce } from "@/hooks/use-debounce";
 import { suggestQuickActions } from "@/ai/flows/suggest-quick-actions";
 import { generateChatResponse } from "@/ai/flows/generate-chat-response";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { ScrollArea } from "@/components/ui/scroll-area";
 
 interface Message {
   id: string;
@@ -95,15 +96,20 @@ export default function ChatInterface() {
   });
   const [suggestedActions, setSuggestedActions] = useState<string[]>(DEFAULT_QUICK_ACTIONS);
   const debouncedMessage = useDebounce(message, 500);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const scrollAreaRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    if (scrollAreaRef.current) {
+      scrollAreaRef.current.scrollTo({
+        top: scrollAreaRef.current.scrollHeight,
+        behavior: 'smooth'
+      });
+    }
   };
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages]);
+  }, [messages, isLoading]);
 
   useEffect(() => {
     const getSuggestions = async () => {
@@ -170,24 +176,9 @@ export default function ChatInterface() {
   };
 
   return (
-    <div className="w-full max-w-3xl flex flex-col items-center px-4 h-[80vh] sm:h-auto">
-      <div
-        className={cn(
-          "w-full flex-grow flex flex-col justify-end transition-all duration-300",
-          messages.length > 0 ? "mb-8" : "mb-0"
-        )}
-      >
-        <div className="space-y-4 overflow-y-auto max-h-[calc(80vh-250px)] sm:max-h-[50vh]">
-          {messages.map((msg) => (
-            <ChatMessage key={msg.id} message={msg} />
-          ))}
-          {isLoading && <LoadingIndicator />}
-          <div ref={messagesEndRef} />
-        </div>
-      </div>
-
+    <div className="w-full max-w-3xl flex flex-col h-full pt-4 pb-4">
       {messages.length === 0 && (
-        <div className="text-center mb-8">
+        <div className="flex-grow flex flex-col justify-center items-center text-center mb-8">
           <h1 className="text-4xl sm:text-5xl font-bold font-headline text-white drop-shadow-md">
             Nexa AI
           </h1>
@@ -197,7 +188,18 @@ export default function ChatInterface() {
         </div>
       )}
 
-      <div className="w-full">
+      {messages.length > 0 && (
+        <ScrollArea className="flex-grow w-full mb-4" ref={scrollAreaRef}>
+           <div className="space-y-4 pr-4">
+            {messages.map((msg) => (
+              <ChatMessage key={msg.id} message={msg} />
+            ))}
+            {isLoading && <LoadingIndicator />}
+          </div>
+        </ScrollArea>
+      )}
+
+      <div className="w-full mt-auto">
         <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700 shadow-2xl">
           <Textarea
             ref={textareaRef}
@@ -279,7 +281,7 @@ function ChatMessage({ message }: ChatMessageProps) {
             alt="Nexa"
             width={32}
             height={32}
-            className="rounded-full"
+            className="rounded-full flex-shrink-0"
             data-ai-hint={logo.imageHint}
           />
       )}
@@ -291,9 +293,9 @@ function ChatMessage({ message }: ChatMessageProps) {
             : 'bg-primary/80 rounded-br-none'
         )}
       >
-        <p className="text-sm leading-relaxed">{message.text}</p>
+        <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>
       </div>
-       {!isNexa && <CircleUserRound className="w-8 h-8 text-neutral-400" />}
+       {!isNexa && <CircleUserRound className="w-8 h-8 text-neutral-400 flex-shrink-0" />}
     </div>
   );
 }

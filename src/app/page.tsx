@@ -6,7 +6,7 @@ export default function Home() {
   const bgImage = PlaceHolderImages.find((img) => img.id === 'nexa-background');
 
   return (
-    <div className="relative min-h-screen w-full overflow-hidden">
+    <div className="relative h-full w-full overflow-hidden">
       {bgImage && (
         <div className="fixed inset-0 -z-10">
           <Image
@@ -19,7 +19,7 @@ export default function Home() {
           />
         </div>
       )}
-      <div className="container relative z-10 flex min-h-screen flex-col items-center justify-end pb-4 pt-20 sm:justify-center sm:pb-0 sm:pt-0">
+      <div className="container relative z-10 flex h-full flex-col items-center justify-end">
         <ChatInterface />
       </div>
     </div>
