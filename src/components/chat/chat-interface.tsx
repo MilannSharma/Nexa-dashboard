@@ -86,6 +86,8 @@ const DEFAULT_QUICK_ACTIONS = [
   "Landing Page",
 ];
 
+const SUBTITLES = ["Desktop Assistant", "Personal Assistant"];
+
 export default function ChatInterface() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
@@ -97,6 +99,16 @@ export default function ChatInterface() {
   const [suggestedActions, setSuggestedActions] = useState<string[]>(DEFAULT_QUICK_ACTIONS);
   const debouncedMessage = useDebounce(message, 500);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
+
+  const [subtitleIndex, setSubtitleIndex] = useState(0);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setSubtitleIndex((prevIndex) => (prevIndex + 1) % SUBTITLES.length);
+    }, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
 
   const scrollToBottom = () => {
     if (scrollAreaRef.current) {
@@ -177,12 +189,11 @@ export default function ChatInterface() {
 
   return (
     <div className="w-full max-w-3xl flex flex-col h-full pt-4 pb-4">
-      <div className="flex-grow flex flex-col justify-end">
         {messages.length === 0 ? (
            <div className="flex-grow flex flex-col justify-center items-center">
             <div className="text-center mb-8">
-                <h1 className="text-4xl sm:text-5xl font-bold font-headline text-white drop-shadow-md">
-                Nexa AI
+                <h1 className="text-5xl sm:text-6xl font-bold font-headline text-white drop-shadow-md">
+                  Nexa <span className="text-primary">{SUBTITLES[subtitleIndex]}</span>
                 </h1>
                 <p className="mt-2 text-neutral-200 text-sm sm:text-base">
                 Build something amazing — just start typing below.
@@ -190,16 +201,17 @@ export default function ChatInterface() {
             </div>
           </div>
         ) : (
-          <ScrollArea className="w-full h-[50vh]" ref={scrollAreaRef}>
-            <div className="space-y-4 pr-4">
-              {messages.map((msg) => (
-                <ChatMessage key={msg.id} message={msg} />
-              ))}
-              {isLoading && <LoadingIndicator />}
-            </div>
-          </ScrollArea>
+           <div className="flex-grow flex flex-col justify-end">
+            <ScrollArea className="w-full h-[50vh]" ref={scrollAreaRef}>
+                <div className="space-y-4 pr-4">
+                {messages.map((msg) => (
+                    <ChatMessage key={msg.id} message={msg} />
+                ))}
+                {isLoading && <LoadingIndicator />}
+                </div>
+            </ScrollArea>
+           </div>
         )}
-      </div>
 
       <div className="w-full mt-auto">
         <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700">
@@ -338,4 +350,5 @@ function QuickAction({ icon, label, onClick }: QuickActionProps) {
   );
 }
 
+    
     
