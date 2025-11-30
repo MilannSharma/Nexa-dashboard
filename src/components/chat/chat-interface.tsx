@@ -1,7 +1,7 @@
 
 'use client';
 
-import React, { useState, useRef, useCallback } from 'react';
+import React, { useState, useRef, useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
@@ -119,11 +119,17 @@ export default function ChatInterface() {
     SuggestQuickActionsOutput['suggestedActions']
   >([]);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const animationFrameIdRef = useRef<number | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
 
 
   const debouncedMessage = useDebounce(message, 500);
 
-  React.useEffect(() => {
+  useEffect(() => {
     async function getSuggestions() {
       if (debouncedMessage.trim().length > 2) {
         const { suggestedActions } = await suggestQuickActions({
@@ -174,10 +180,104 @@ export default function ChatInterface() {
       setIsLoading(false);
     }
   }, [message]);
+  
+  const visualize = () => {
+    if (!analyserRef.current || !canvasRef.current) return;
+
+    const canvas = canvasRef.current;
+    const canvasCtx = canvas.getContext('2d');
+    if (!canvasCtx) return;
+
+    const bufferLength = analyserRef.current.frequencyBinCount;
+    const dataArray = new Uint8Array(bufferLength);
+
+    const draw = () => {
+      animationFrameIdRef.current = requestAnimationFrame(draw);
+
+      analyserRef.current?.getByteTimeDomainData(dataArray);
+
+      canvasCtx.fillStyle = 'rgba(24, 24, 27, 0)';
+      canvasCtx.fillRect(0, 0, canvas.width, canvas.height);
+      canvasCtx.lineWidth = 2;
+      canvasCtx.strokeStyle = 'rgb(167, 139, 250)';
+      canvasCtx.beginPath();
+
+      const sliceWidth = (canvas.width * 1.0) / bufferLength;
+      let x = 0;
+
+      for (let i = 0; i < bufferLength; i++) {
+        const v = dataArray[i] / 128.0;
+        const y = (v * canvas.height) / 2;
+
+        if (i === 0) {
+          canvasCtx.moveTo(x, y);
+        } else {
+          canvasCtx.lineTo(x, y);
+        }
+
+        x += sliceWidth;
+      }
+
+      canvasCtx.lineTo(canvas.width, canvas.height / 2);
+      canvasCtx.stroke();
+    };
+
+    draw();
+  };
+  
+  const stopRecording = useCallback(() => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(track => track.stop());
+      streamRef.current = null;
+    }
+    if (audioContextRef.current && audioContextRef.current.state !== 'closed') {
+      audioContextRef.current.close();
+      audioContextRef.current = null;
+    }
+    if (animationFrameIdRef.current) {
+      cancelAnimationFrame(animationFrameIdRef.current);
+      animationFrameIdRef.current = null;
+    }
+    analyserRef.current = null;
+    setIsRecording(false);
+  }, []);
+  
+  const startRecording = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
+      
+      const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+      audioContextRef.current = audioContext;
+      
+      const source = audioContext.createMediaStreamSource(stream);
+      const analyser = audioContext.createAnalyser();
+      analyser.fftSize = 2048;
+      source.connect(analyser);
+      analyserRef.current = analyser;
+
+      setIsRecording(true);
+      visualize();
+
+    } catch (err) {
+      console.error('Error accessing microphone:', err);
+      // Handle error (e.g., show a toast to the user)
+    }
+  }, []);
 
   const handleMicClick = () => {
-    setIsRecording((prev) => !prev);
+    if (isRecording) {
+      stopRecording();
+    } else {
+      startRecording();
+    }
   };
+
+  useEffect(() => {
+    return () => {
+      stopRecording();
+    };
+  }, [stopRecording]);
 
   return (
     <div className="w-full max-w-3xl mx-auto flex flex-col items-center text-center">
@@ -215,6 +315,14 @@ export default function ChatInterface() {
                     <span>{qa.label}</span>
                   </Button>
                 ))}
+            </div>
+          )}
+           {isRecording && (
+            <div className="relative w-full h-14 mb-2">
+              <canvas
+                ref={canvasRef}
+                className="absolute inset-0 w-full h-full"
+              />
             </div>
           )}
           <div className="flex items-start gap-3 p-2">
@@ -270,3 +378,5 @@ export default function ChatInterface() {
     </div>
   );
 }
+
+    
