@@ -1,0 +1,202 @@
+"use client";
+
+import { useState, useRef, useEffect, useCallback } from "react";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import {
+  ImageIcon,
+  FileUp,
+  MonitorIcon,
+  CircleUserRound,
+  ArrowUpIcon,
+  Paperclip,
+  Code2,
+  Palette,
+  Layers,
+  Rocket,
+} from "lucide-react";
+import { useDebounce } from "@/hooks/use-debounce";
+import { suggestQuickActions } from "@/ai/flows/suggest-quick-actions";
+
+interface AutoResizeProps {
+  minHeight: number;
+  maxHeight?: number;
+}
+
+function useAutoResizeTextarea({ minHeight, maxHeight }: AutoResizeProps) {
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+  const adjustHeight = useCallback(
+    (reset?: boolean) => {
+      const textarea = textareaRef.current;
+      if (!textarea) return;
+
+      if (reset) {
+        textarea.style.height = `${minHeight}px`;
+        return;
+      }
+
+      textarea.style.height = "auto";
+      const newHeight = Math.max(
+        minHeight,
+        Math.min(textarea.scrollHeight, maxHeight ?? Infinity)
+      );
+      textarea.style.height = `${newHeight}px`;
+    },
+    [minHeight, maxHeight]
+  );
+
+  useEffect(() => {
+    if (textareaRef.current) {
+      textareaRef.current.style.height = `${minHeight}px`;
+    }
+  }, [minHeight]);
+
+  return { textareaRef, adjustHeight };
+}
+
+const ALL_QUICK_ACTIONS: { [key: string]: { icon: React.ReactNode } } = {
+  "Generate Code": { icon: <Code2 className="w-4 h-4" /> },
+  "Launch App": { icon: <Rocket className="w-4 h-4" /> },
+  "UI Components": { icon: <Layers className="w-4 h-4" /> },
+  "Theme Ideas": { icon: <Palette className="w-4 h-4" /> },
+  "User Dashboard": { icon: <CircleUserRound className="w-4 h-4" /> },
+  "Landing Page": { icon: <MonitorIcon className="w-4 h-4" /> },
+  "Upload Docs": { icon: <FileUp className="w-4 h-4" /> },
+  "Image Assets": { icon: <ImageIcon className="w-4 h-4" /> },
+};
+
+const DEFAULT_QUICK_ACTIONS = [
+  "Generate Code",
+  "Theme Ideas",
+  "UI Components",
+  "Landing Page",
+];
+
+export default function ChatInterface() {
+  const [message, setMessage] = useState("");
+  const { textareaRef, adjustHeight } = useAutoResizeTextarea({
+    minHeight: 48,
+    maxHeight: 200,
+  });
+  const [suggestedActions, setSuggestedActions] = useState<string[]>(DEFAULT_QUICK_ACTIONS);
+  const debouncedMessage = useDebounce(message, 500);
+
+  useEffect(() => {
+    const getSuggestions = async () => {
+      if (debouncedMessage.trim().length > 2) {
+        try {
+          const result = await suggestQuickActions({
+            userInput: debouncedMessage,
+            availableActions: Object.keys(ALL_QUICK_ACTIONS),
+          });
+          if (result.suggestedActions && result.suggestedActions.length > 0) {
+            setSuggestedActions(result.suggestedActions);
+          } else {
+             setSuggestedActions(DEFAULT_QUICK_ACTIONS);
+          }
+        } catch (error) {
+          console.error("Error suggesting quick actions:", error);
+          setSuggestedActions(DEFAULT_QUICK_ACTIONS);
+        }
+      } else {
+        setSuggestedActions(DEFAULT_QUICK_ACTIONS);
+      }
+    };
+    getSuggestions();
+  }, [debouncedMessage]);
+
+  const handleSend = () => {
+    console.log("Sending message:", message);
+    setMessage("");
+    adjustHeight(true);
+  };
+
+  return (
+    <div className="w-full max-w-3xl flex flex-col items-center">
+      <div className="text-center mb-8">
+        <h1 className="text-5xl font-bold font-headline text-white drop-shadow-md">
+          Nexa AI
+        </h1>
+        <p className="mt-2 text-neutral-300">
+          Build something amazing — just start typing below.
+        </p>
+      </div>
+
+      <div className="w-full">
+        <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700 shadow-2xl">
+          <Textarea
+            ref={textareaRef}
+            value={message}
+            onChange={(e) => {
+              setMessage(e.target.value);
+              adjustHeight();
+            }}
+            onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    if(message.trim()) handleSend();
+                }
+            }}
+            placeholder="Type your request to Nexa..."
+            className={cn(
+              "w-full px-4 py-3.5 pr-12 resize-none border-none",
+              "bg-transparent text-white text-base",
+              "focus-visible:ring-0 focus-visible:ring-offset-0",
+              "placeholder:text-neutral-400 min-h-[48px]"
+            )}
+            style={{ overflow: "hidden" }}
+          />
+          <div className="absolute bottom-3 right-3 flex items-center gap-2">
+             <Button
+                variant="ghost"
+                size="icon"
+                className="text-neutral-400 hover:text-white hover:bg-neutral-700 h-8 w-8"
+              >
+                <Paperclip className="w-4 h-4" />
+                <span className="sr-only">Attach file</span>
+              </Button>
+            <Button
+              onClick={handleSend}
+              disabled={!message.trim()}
+              size="icon"
+              className={cn(
+                "h-8 w-8 rounded-lg transition-colors",
+                "bg-neutral-700 text-neutral-400 enabled:hover:bg-accent enabled:hover:text-accent-foreground enabled:cursor-pointer disabled:cursor-not-allowed"
+              )}
+            >
+              <ArrowUpIcon className="w-4 h-4" />
+              <span className="sr-only">Send</span>
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-center flex-wrap gap-3 mt-6">
+          {suggestedActions.map((label) => {
+            const action = ALL_QUICK_ACTIONS[label];
+            if (!action) return null;
+            return <QuickAction key={label} icon={action.icon} label={label} />;
+          })}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+interface QuickActionProps {
+  icon: React.ReactNode;
+  label: string;
+}
+
+function QuickAction({ icon, label }: QuickActionProps) {
+  return (
+    <Button
+      variant="outline"
+      className="flex items-center gap-2 rounded-full border-neutral-700 bg-black/50 text-neutral-300 hover:text-white hover:bg-neutral-700 transition-all duration-300 ease-in-out transform hover:scale-105"
+    >
+      {icon}
+      <span className="text-xs font-medium">{label}</span>
+    </Button>
+  );
+}
