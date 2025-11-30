@@ -21,7 +21,7 @@ export default function Header() {
   const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-20 bg-black/50 backdrop-blur-sm text-white">
+    <header className="fixed top-0 left-0 right-0 z-20 bg-background/80 backdrop-blur-sm text-foreground border-b border-border">
       <div className="container mx-auto flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           {logo && (
@@ -42,7 +42,7 @@ export default function Header() {
             <Link
               key={link.label}
               href={link.href}
-              className="text-sm font-medium text-neutral-300 hover:text-white transition-colors"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
               {link.label}
             </Link>
@@ -50,7 +50,7 @@ export default function Header() {
         </nav>
 
         <div className="hidden md:flex items-center gap-4">
-          <Button variant="outline" className="bg-transparent border-neutral-600 hover:bg-neutral-800 hover:text-white">
+          <Button variant="outline">
             Sign In
           </Button>
         </div>
@@ -63,7 +63,7 @@ export default function Header() {
                 <span className="sr-only">Open menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-neutral-900/95 text-white border-neutral-800 w-full max-w-xs">
+            <SheetContent side="right" className="bg-background/95 text-foreground w-full max-w-xs">
               <div className="flex h-full flex-col p-6">
                 <div className="flex items-center justify-between">
                    <Link href="/" className="flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>
@@ -97,7 +97,7 @@ export default function Header() {
                   ))}
                 </nav>
                 <div className="mt-auto">
-                    <Button variant="outline" className="w-full bg-transparent border-neutral-600 hover:bg-neutral-800 hover:text-white">
+                    <Button variant="outline" className="w-full">
                         Sign In
                     </Button>
                 </div>
