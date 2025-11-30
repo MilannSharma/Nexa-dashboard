@@ -32,41 +32,39 @@ interface Message {
 }
 
 interface AutoResizeProps {
-  minHeight: number;
+  value: string;
+  minHeight?: number;
   maxHeight?: number;
 }
 
-function useAutoResizeTextarea({ minHeight, maxHeight }: AutoResizeProps) {
+function useAutoResizeTextarea({
+  value,
+  minHeight = 48,
+  maxHeight = 200,
+}: AutoResizeProps) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
 
-  const adjustHeight = useCallback(
-    (reset?: boolean) => {
-      const textarea = textareaRef.current;
-      if (!textarea) return;
-
-      if (reset) {
-        textarea.style.height = `${minHeight}px`;
-        return;
-      }
-
-      // Reset height to minHeight before calculating the new height
-      textarea.style.height = `${minHeight}px`;
-      const newHeight = Math.max(
-        minHeight,
-        Math.min(textarea.scrollHeight, maxHeight ?? Infinity)
-      );
+  const adjustHeight = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = 'auto'; // Reset height to recalculate
+      const newHeight = Math.min(Math.max(textarea.scrollHeight, minHeight), maxHeight);
       textarea.style.height = `${newHeight}px`;
-    },
-    [minHeight, maxHeight]
-  );
+    }
+  }, [minHeight, maxHeight]);
 
   useEffect(() => {
-    if (textareaRef.current) {
-      textareaRef.current.style.height = `${minHeight}px`;
+    adjustHeight();
+  }, [value, adjustHeight]);
+  
+  const resetHeight = useCallback(() => {
+    const textarea = textareaRef.current;
+    if (textarea) {
+      textarea.style.height = `${minHeight}px`;
     }
   }, [minHeight]);
 
-  return { textareaRef, adjustHeight };
+  return { textareaRef, resetHeight };
 }
 
 const ALL_QUICK_ACTIONS: { [key: string]: { icon: React.ReactNode } } = {
@@ -93,9 +91,8 @@ export default function ChatInterface() {
   const [message, setMessage] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const { textareaRef, adjustHeight } = useAutoResizeTextarea({
-    minHeight: 48,
-    maxHeight: 200,
+  const { textareaRef, resetHeight } = useAutoResizeTextarea({
+    value: message,
   });
   const [suggestedActions, setSuggestedActions] = useState<string[]>(DEFAULT_QUICK_ACTIONS);
   const debouncedMessage = useDebounce(message, 500);
@@ -159,7 +156,7 @@ export default function ChatInterface() {
 
     setMessages((prev) => [...prev, newUserMessage]);
     setMessage("");
-    adjustHeight(true);
+    resetHeight();
     setIsLoading(true);
 
     try {
@@ -196,7 +193,6 @@ export default function ChatInterface() {
           value={message}
           onChange={(e) => {
             setMessage(e.target.value);
-            adjustHeight();
           }}
           onKeyDown={(e) => {
             if (e.key === "Enter" && !e.shiftKey) {
@@ -212,6 +208,7 @@ export default function ChatInterface() {
             "placeholder:text-neutral-400 min-h-[48px]"
           )}
           style={{ overflow: "hidden" }}
+          rows={1}
         />
         <div className="absolute bottom-3 right-3 flex items-center gap-2">
           <Button
@@ -358,5 +355,3 @@ function QuickAction({ icon, label, onClick }: QuickActionProps) {
     </Button>
   );
 }
-
-    
