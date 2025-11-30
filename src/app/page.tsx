@@ -14,7 +14,7 @@ export default function Home() {
             alt={bgImage.description}
             fill
             priority
-            className="object-cover animate-[slow-spin_60s_linear_infinite]"
+            className="object-cover"
             data-ai-hint={bgImage.imageHint}
           />
         </div>
