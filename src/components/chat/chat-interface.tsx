@@ -177,18 +177,20 @@ export default function ChatInterface() {
 
   return (
     <div className="w-full max-w-3xl flex flex-col h-full pt-4 pb-4">
-      <div className="flex-grow flex flex-col justify-center">
+      <div className="flex-grow flex flex-col justify-end">
         {messages.length === 0 ? (
-          <div className="text-center mb-8">
-            <h1 className="text-4xl sm:text-5xl font-bold font-headline text-white drop-shadow-md">
-              Nexa AI
-            </h1>
-            <p className="mt-2 text-neutral-200 text-sm sm:text-base">
-              Build something amazing — just start typing below.
-            </p>
+           <div className="flex-grow flex flex-col justify-center items-center">
+            <div className="text-center mb-8">
+                <h1 className="text-4xl sm:text-5xl font-bold font-headline text-white drop-shadow-md">
+                Nexa AI
+                </h1>
+                <p className="mt-2 text-neutral-200 text-sm sm:text-base">
+                Build something amazing — just start typing below.
+                </p>
+            </div>
           </div>
         ) : (
-          <ScrollArea className="w-full h-full" ref={scrollAreaRef}>
+          <ScrollArea className="w-full h-[50vh]" ref={scrollAreaRef}>
             <div className="space-y-4 pr-4">
               {messages.map((msg) => (
                 <ChatMessage key={msg.id} message={msg} />
@@ -335,3 +337,5 @@ function QuickAction({ icon, label, onClick }: QuickActionProps) {
     </Button>
   );
 }
+
+    
