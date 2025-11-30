@@ -179,10 +179,10 @@ export default function ChatInterface() {
     <div className="w-full max-w-3xl flex flex-col h-full pt-4 pb-4">
       {messages.length === 0 && (
         <div className="flex-grow flex flex-col justify-center items-center text-center mb-8">
-          <h1 className="text-4xl sm:text-5xl font-bold font-headline text-foreground drop-shadow-md">
+          <h1 className="text-4xl sm:text-5xl font-bold font-headline text-white drop-shadow-md">
             Nexa AI
           </h1>
-          <p className="mt-2 text-muted-foreground text-sm sm:text-base">
+          <p className="mt-2 text-neutral-200 text-sm sm:text-base">
             Build something amazing — just start typing below.
           </p>
         </div>
@@ -200,7 +200,7 @@ export default function ChatInterface() {
       )}
 
       <div className="w-full mt-auto">
-        <div className="relative bg-background rounded-xl border border-border shadow-2xl">
+        <div className="relative bg-black/60 backdrop-blur-md rounded-xl border border-neutral-700">
           <Textarea
             ref={textareaRef}
             value={message}
@@ -217,9 +217,9 @@ export default function ChatInterface() {
             placeholder="Type your request to Nexa..."
             className={cn(
               "w-full px-4 py-3.5 pr-12 resize-none border-none",
-              "bg-transparent text-foreground text-base",
+              "bg-transparent text-white text-base",
               "focus-visible:ring-0 focus-visible:ring-offset-0",
-              "placeholder:text-muted-foreground min-h-[48px]"
+              "placeholder:text-neutral-400 min-h-[48px]"
             )}
             style={{ overflow: "hidden" }}
           />
@@ -227,7 +227,7 @@ export default function ChatInterface() {
             <Button
               variant="ghost"
               size="icon"
-              className="text-muted-foreground hover:text-foreground hover:bg-muted h-8 w-8"
+              className="text-white hover:text-white hover:bg-neutral-700 h-8 w-8"
             >
               <Paperclip className="w-4 h-4" />
               <span className="sr-only">Attach file</span>
@@ -236,7 +236,7 @@ export default function ChatInterface() {
               onClick={handleSend}
               disabled={!message.trim() || isLoading}
               size="icon"
-              className="h-8 w-8"
+              className="h-8 w-8 bg-neutral-700 text-neutral-400 hover:bg-neutral-600 disabled:bg-neutral-700 disabled:text-neutral-400 disabled:cursor-not-allowed"
             >
               <ArrowUpIcon className="w-4 h-4" />
               <span className="sr-only">Send</span>
@@ -292,7 +292,7 @@ function ChatMessage({ message }: ChatMessageProps) {
       >
         <p className="text-sm leading-relaxed whitespace-pre-wrap">{message.text}</p>
       </div>
-       {!isNexa && <CircleUserRound className="w-8 h-8 text-muted-foreground flex-shrink-0" />}
+       {!isNexa && <CircleUserRound className="w-8 h-8 text-neutral-300 flex-shrink-0" />}
     </div>
   );
 }
@@ -328,7 +328,7 @@ function QuickAction({ icon, label, onClick }: QuickActionProps) {
     <Button
       variant="outline"
       onClick={onClick}
-      className="flex items-center gap-2 rounded-full"
+      className="flex items-center gap-2 rounded-full border-neutral-700 bg-black/50 text-neutral-300 hover:text-white hover:bg-neutral-700"
     >
       {icon}
       <span className="text-xs font-medium">{label}</span>

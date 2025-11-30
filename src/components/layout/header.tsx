@@ -21,7 +21,7 @@ export default function Header() {
   const logo = PlaceHolderImages.find((img) => img.id === 'nexa-logo');
 
   return (
-    <header className="fixed top-0 left-0 right-0 z-20 bg-background/80 backdrop-blur-sm text-foreground border-b border-border">
+    <header className="fixed top-0 left-0 right-0 z-20 bg-transparent text-white border-b border-white/20">
       <div className="container mx-auto flex h-20 items-center justify-between">
         <Link href="/" className="flex items-center gap-3">
           {logo && (
@@ -42,7 +42,7 @@ export default function Header() {
             <Link
               key={link.label}
               href={link.href}
-              className="text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+              className="text-sm font-medium text-neutral-300 hover:text-white transition-colors"
             >
               {link.label}
             </Link>
@@ -50,7 +50,7 @@ export default function Header() {
         </nav>
 
         <div className="hidden md:flex items-center gap-4">
-          <Button variant="outline">
+          <Button variant="outline" className="border-neutral-700 bg-black/50 text-neutral-300 hover:text-white hover:bg-neutral-700">
             Sign In
           </Button>
         </div>
@@ -58,12 +58,12 @@ export default function Header() {
         <div className="md:hidden">
           <Sheet open={isMenuOpen} onOpenChange={setIsMenuOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" className="hover:bg-neutral-800">
                 <Menu className="h-6 w-6" />
                 <span className="sr-only">Open menu</span>
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="bg-background/95 text-foreground w-full max-w-xs">
+            <SheetContent side="right" className="bg-neutral-900/95 text-white border-l border-neutral-700 w-full max-w-xs">
               <div className="flex h-full flex-col p-6">
                 <div className="flex items-center justify-between">
                    <Link href="/" className="flex items-center gap-3" onClick={() => setIsMenuOpen(false)}>
@@ -78,7 +78,7 @@ export default function Header() {
                     )}
                     <span className="text-lg font-bold font-headline">Nexa</span>
                    </Link>
-                  <Button variant="ghost" size="icon" onClick={() => setIsMenuOpen(false)}>
+                  <Button variant="ghost" size="icon" onClick={() => setIsMenuОpen(false)} className="hover:bg-neutral-800">
                     <X className="h-6 w-6" />
                     <span className="sr-only">Close menu</span>
                   </Button>
@@ -97,7 +97,7 @@ export default function Header() {
                   ))}
                 </nav>
                 <div className="mt-auto">
-                    <Button variant="outline" className="w-full">
+                    <Button variant="outline" className="w-full border-neutral-700 bg-black/50 text-neutral-300 hover:text-white hover:bg-neutral-700">
                         Sign In
                     </Button>
                 </div>

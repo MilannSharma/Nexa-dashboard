@@ -9,12 +9,18 @@ import Footer from '@/components/layout/footer';
 export default function Home() {
   return (
     <div className="flex flex-col flex-1">
-      <div className="relative h-screen w-full overflow-hidden flex flex-col">
+      <div
+        className="relative h-screen w-full overflow-hidden flex flex-col bg-cover bg-center"
+        style={{
+          backgroundImage: "url('https://pub-940ccf6255b54fa799a9b01050e6c227.r2.dev/ruixen_moon_2.png')",
+          backgroundAttachment: 'fixed',
+        }}
+      >
         <div className="container relative z-10 flex h-full flex-col items-center justify-center">
           <ChatInterface />
         </div>
       </div>
-      
+
       <div className="bg-background text-foreground">
         <RecentApps />
         <ToolsSection />
